@@ -3,96 +3,200 @@
 
 @{
     ViewData["Title"] = "Bảng Tính Lương";
+    var prevDisabledClass = !Model.HasPreviousPage ? "disabled" : "";
+    var nextDisabledClass = !Model.HasNextPage ? "disabled" : "";
+    int? selectedKyLuongThang = ViewData["KyLuongThang"] as int?;
+    int? selectedKyLuongNam = ViewData["KyLuongNam"] as int?;
 }
 
-<h1>@ViewData["Title"]</h1>
+<style>
+    /* Tùy chỉnh riêng cho bảng lương để tiết kiệm diện tích */
+    .table-salary {
+        font-size: 0.9rem; /* Giảm cỡ chữ xuống một chút */
+    }
 
-<!-- Nút dẫn sang trang tính lương theo kỳ -->
-<p>
-    <a asp-controller="BangTinhLuong" asp-action="TinhLuongTheoKy" class="btn btn-success mb-3">
-        <i class="fas fa-calculator"></i> Tính Lương Theo Kỳ
-    </a>
-</p>
+    .table-salary th, .table-salary td {
+        padding: 8px 8px; /* Giảm padding ô (cũ là 12px 15px) */
+        vertical-align: middle;
+        white-space: nowrap;
+    }
 
-<!-- Thông báo sau khi tính lương -->
-@if (TempData["Message"] != null)
-{
-    <div class="alert alert-success">@TempData["Message"]</div>
-}
+    table.table {
+        border-collapse: separate !important;
+        border-spacing: 0 4px; /* Giảm khoảng cách giữa các dòng */
+    }
 
-<p>
-    <a asp-action="Create" class="btn btn-success"><i class="fa fa-plus"></i> Tạo mới</a>
-</p>
+    table.table thead th {
+        text-align: center;
+        vertical-align: middle;
+        font-size: 0.95rem;
+    }
 
-<!-- Form tìm kiếm -->
-<form asp-action="Index" method="get" class="mb-3">
-    <div class="input-group">
-        <input type="text" name="searchString" class="form-control" placeholder="Tìm kiếm..." 
-               value="@ViewData["CurrentFilter"]" autocomplete="off" />
-        <button class="btn btn-secondary" type="submit">Search</button>
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    table.table tbody tr:hover {
+        background-color: #f5f9ff;
+        transition: background-color 0.2s ease-in-out;
+    }
+    
+    .col-net-salary {
+        background-color: #e8f5e9 !important;
+        font-weight: bold;
+        color: #198754;
+        font-size: 1rem; /* Giữ cột thực lĩnh to rõ */
+    }
+</style>
+
+@* --- SỬA Ở ĐÂY: Dùng px-2 (thay vì px-4) để tận dụng tối đa chiều rộng --- *@
+<div class="container-fluid px-2 mt-3">
+    <div class="card shadow-lg border-0 rounded-4">
+        
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center rounded-top-4 py-2">
+            <h4 class="mb-0"><i class="fa fa-file-invoice-dollar"></i> @ViewData["Title"]</h4>
+            <div>
+                <a asp-controller="BangTinhLuong" asp-action="TinhLuongTheoKy" class="btn btn-warning btn-sm fw-bold text-dark">
+                    <i class="fas fa-calculator"></i> Tính Lương Theo Kỳ
+                </a>
+            </div>
+        </div>
+
+        <div class="card-body p-2"> @if (TempData["Message"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                    <i class="fa fa-check-circle"></i> @TempData["Message"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <form asp-action="Index" method="get" class="mb-3 row g-2 align-items-center">
+                <div class="col-auto flex-grow-1">
+                    <div class="input-group">
+                        <input type="text" name="searchString" class="form-control" placeholder="Tìm kiếm" 
+                               value="@ViewData["CurrentFilter"]" autocomplete="off" />
+                        <button class="btn btn-secondary" type="submit">
+                            <i class="fa fa-search"></i> Tìm kiếm
+                        </button>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <select name="kyLuongThang" class="form-select">
+                        <option value="">-- Tháng --</option>
+                        @for (int m = 1; m <= 12; m++)
+                        {
+                            if (selectedKyLuongThang.HasValue && selectedKyLuongThang.Value == m)
+                            {
+                                <option value="@m" selected>Tháng @m</option>
+                            }
+                            else
+                            {
+                                <option value="@m">Tháng @m</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <select name="kyLuongNam" class="form-select">
+                        <option value="">-- Năm --</option>
+                        @for (int y = DateTime.Now.Year - 3; y <= DateTime.Now.Year + 1; y++)
+                        {
+                            if (selectedKyLuongNam.HasValue && selectedKyLuongNam.Value == y)
+                            {
+                                <option value="@y" selected>Năm @y</option>
+                            }
+                            else
+                            {
+                                <option value="@y">Năm @y</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle table-bordered table-salary">
+                    <thead class="table-primary text-center">
+                        <tr>
+                            <th rowspan="2">Họ và Tên</th>
+                            <th rowspan="2">Kỳ Lương</th>
+                            <th rowspan="2">Lương CB</th>
+                            <th colspan="3">Thu nhập thêm</th>
+                            <th rowspan="2">Tổng thu nhập</th>
+                            <th colspan="5">Các khoản giảm trừ</th>
+                            <th rowspan="2" class="bg-success text-white">Thực lĩnh</th>
+                        </tr>
+                        <tr class="table-secondary">
+                            <th>Phụ cấp</th>
+                            <th>Khen thưởng</th>
+                            <th>Tăng ca</th>
+                            
+                            <th>BHXH</th>
+                            <th>BHYT</th>
+                            <th>BHTN</th>
+                            <th>Phạt/Khác</th>
+                            <th>Thuế TNCN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-primary text-start">@(string.IsNullOrEmpty(item.TenNhanVien) ? item.MaNV : item.TenNhanVien)</td>
+                                <td class="text-center">@item.KyLuongThang/@item.KyLuongNam</td>
+                                
+                                <td class="text-end">@item.LuongCoBan.ToString("N0")</td>
+                                
+                                <td class="text-end">@(item.TongPhuCap?.ToString("N0") ?? "-")</td>
+                                <td class="text-end">@(item.TongKhenThuong?.ToString("N0") ?? "-")</td>
+                                <td class="text-end">@(item.LuongTangCa?.ToString("N0") ?? "-")</td>
+                                
+                                <td class="text-end fw-bold text-dark">@(item.TongThuNhap?.ToString("N0") ?? "0")</td>
+                                
+                                <td class="text-end text-danger">@(item.GiamTruBHXH?.ToString("N0") ?? "-")</td>
+                                <td class="text-end text-danger">@(item.GiamTruBHYT?.ToString("N0") ?? "-")</td>
+                                <td class="text-end text-danger">@(item.GiamTruBHTN?.ToString("N0") ?? "-")</td>
+                                <td class="text-end text-danger">@(item.TongGiamTruKyLuat?.ToString("N0") ?? "-")</td>
+                                <td class="text-end text-danger">@(item.GiamTruThueTNCN?.ToString("N0") ?? "-")</td>
+                                
+                                <td class="text-end col-net-salary">@item.ThucLanh.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3 px-2">
+                     <a asp-action="Index" 
+                         asp-route-pageNumber="@(Model.PageIndex - 1)" 
+                         asp-route-currentFilter="@ViewData["CurrentFilter"]" 
+                         asp-route-kyLuongThang="@(ViewData["KyLuongThang"])"
+                         asp-route-kyLuongNam="@(ViewData["KyLuongNam"])"
+                         class="btn btn-outline-primary btn-sm @prevDisabledClass">
+                    <i class="fa fa-chevron-left"></i> Trước
+                </a>
+
+                <span class="fw-semibold small">Trang @Model.PageIndex / @Model.TotalPages</span>
+
+                     <a asp-action="Index" 
+                         asp-route-pageNumber="@(Model.PageIndex + 1)" 
+                         asp-route-currentFilter="@ViewData["CurrentFilter"]" 
+                         asp-route-kyLuongThang="@(ViewData["KyLuongThang"])"
+                         asp-route-kyLuongNam="@(ViewData["KyLuongNam"])"
+                         class="btn btn-outline-primary btn-sm @nextDisabledClass">
+                    Sau <i class="fa fa-chevron-right"></i>
+                </a>
+            </div>
+        </div>
     </div>
-</form>
-
-<!-- Bảng dữ liệu -->
-<table class="table table-bordered table-striped table-hover">
-    <thead class="table-light">
-        <tr>
-            <th>Tháng</th>
-            <th>Năm</th>
-            <th>Lương cơ bản</th>
-            <th>Phụ cấp</th>
-            <th>Khen thưởng</th>
-            <th>Tiền tăng ca</th>
-            <th>Tổng thu nhập</th>
-            <th>BHXH</th>
-            <th>BHYT</th>
-            <th>BHTN</th>
-            <th>Khác giảm trừ</th>
-            <th>Thuế TNCN</th>
-            <th>Thực lĩnh</th>
-            <th>Trạng thái</th>
-            <th>Nhân viên</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.KyLuongThang</td>
-                <td>@item.KyLuongNam</td>
-                <td>@item.LuongCoBan.ToString("N0")</td>
-                <td>@(item.TongPhuCap?.ToString("N0") ?? "0")</td>
-                <td>@(item.TongKhenThuong?.ToString("N0") ?? "0")</td>
-                <td>@(item.LuongTangCa?.ToString("N0") ?? "0")</td>
-                <td>@(item.TongThuNhap?.ToString("N0") ?? "0")</td>
-                <td>@(item.GiamTruBHXH?.ToString("N0") ?? "0")</td>
-                <td>@(item.GiamTruBHYT?.ToString("N0") ?? "0")</td>
-                <td>@(item.GiamTruBHTN?.ToString("N0") ?? "0")</td>
-                <td>@(item.TongGiamTruKyLuat?.ToString("N0") ?? "0")</td>
-                <td>@(item.GiamTruThueTNCN?.ToString("N0") ?? "0")</td>
-                <td>@item.ThucLanh.ToString("N0")</td>
-                <td>@item.TrangThai</td>
-                <td>@item.MaNV</td>
-            </tr>
-        }
-    </tbody>
-</table>
-
-<!-- Phân trang -->
-<div class="d-flex justify-content-between align-items-center mt-3">
-    <a asp-action="Index" 
-       asp-route-pageNumber="@(Model.PageIndex - 1)" 
-       asp-route-currentFilter="@ViewData["CurrentFilter"]" 
-       class="btn btn-outline-primary @(Model.HasPreviousPage ? "" : "disabled")">
-        &laquo; Previous
-    </a>
-
-    <span>Page @Model.PageIndex of @Model.TotalPages</span>
-
-    <a asp-action="Index" 
-       asp-route-pageNumber="@(Model.PageIndex + 1)" 
-       asp-route-currentFilter="@ViewData["CurrentFilter"]" 
-       class="btn btn-outline-primary @(Model.HasNextPage ? "" : "disabled")">
-        Next &raquo;
-    </a>
 </div>
+
+@section Scripts {
+    <script>
+        window.setTimeout(function() {
+            $(".alert").fadeTo(500, 0).slideUp(500, function(){
+                $(this).remove(); 
+            });
+        }, 3000);
+    </script>
+}

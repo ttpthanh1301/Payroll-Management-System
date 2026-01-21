@@ -4,9 +4,11 @@ using BangLuong.Services;
 using static BangLuong.ViewModels.BangTinhLuongViewModels;
 using System;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BangLuong.Controllers
 {
+    [Authorize]
     public class BangTinhLuongController : Controller
     {
         private readonly IBangTinhLuongService _bangTinhLuongService;
@@ -18,23 +20,23 @@ namespace BangLuong.Controllers
             _nhanVienService = nhanVienService;
         }
 
-        /// <summary>
-        /// Danh sách bảng lương
-        /// </summary>
-        public async Task<IActionResult> Index(string sortOrder, string currentFilter, string searchString, int? pageNumber)
+        // ======================= INDEX =======================
+        [Authorize(Roles = "Admin,Manager")]
+        public async Task<IActionResult> Index(string sortOrder, string currentFilter, string searchString, int? kyLuongThang, int? kyLuongNam, int? pageNumber)
         {
             int pageSize = 10;
-            var list = await _bangTinhLuongService.GetAllFilter(sortOrder, currentFilter, searchString, pageNumber, pageSize);
+            var list = await _bangTinhLuongService.GetAllFilter(sortOrder, currentFilter, searchString, kyLuongThang, kyLuongNam, pageNumber, pageSize);
 
             ViewData["CurrentSort"] = sortOrder;
             ViewData["CurrentFilter"] = searchString;
+            ViewData["KyLuongThang"] = kyLuongThang;
+            ViewData["KyLuongNam"] = kyLuongNam;
 
-            return View(list); // Chỉ hiển thị danh sách, không liên quan đến tính lương
+            return View(list);
         }
 
-        /// <summary>
-        /// Form tính lương theo kỳ (GET)
-        /// </summary>
+        // ===================== TÍNH LƯƠNG THEO KỲ (GET) =====================
+        [Authorize(Roles = "Admin,Manager")]
         public IActionResult TinhLuongTheoKy()
         {
             ViewBag.CurrentMonth = DateTime.Now.Month;
@@ -42,26 +44,21 @@ namespace BangLuong.Controllers
             return View();
         }
 
-        /// <summary>
-        /// Xử lý tính lương tự động (POST)
-        /// </summary>
+        // ===================== TÍNH LƯƠNG THEO KỲ (POST) =====================
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> TinhLuongTheoKy(int kyLuongThang, int kyLuongNam)
         {
             if (kyLuongThang < 1 || kyLuongThang > 12)
             {
                 ModelState.AddModelError("kyLuongThang", "Tháng phải từ 1 đến 12");
-                ViewBag.CurrentMonth = DateTime.Now.Month;
-                ViewBag.CurrentYear = DateTime.Now.Year;
                 return View();
             }
 
             if (kyLuongNam < 2000 || kyLuongNam > 2100)
             {
                 ModelState.AddModelError("kyLuongNam", "Năm phải từ 2000 đến 2100");
-                ViewBag.CurrentMonth = kyLuongThang;
-                ViewBag.CurrentYear = DateTime.Now.Year;
                 return View();
             }
 
@@ -70,8 +67,6 @@ namespace BangLuong.Controllers
             if (kyLuongDate > currentDate.AddMonths(1))
             {
                 ModelState.AddModelError("", $"Không thể tính lương cho kỳ tương lai (tháng {kyLuongThang}/{kyLuongNam})");
-                ViewBag.CurrentMonth = kyLuongThang;
-                ViewBag.CurrentYear = kyLuongNam;
                 return View();
             }
 
@@ -86,19 +81,17 @@ namespace BangLuong.Controllers
                 }
 
                 ModelState.AddModelError("", "Có lỗi xảy ra khi tính lương. Vui lòng thử lại.");
-                ViewBag.CurrentMonth = kyLuongThang;
-                ViewBag.CurrentYear = kyLuongNam;
                 return View();
             }
             catch (Exception ex)
             {
                 ModelState.AddModelError("", $"Lỗi: {ex.Message}");
-                ViewBag.CurrentMonth = kyLuongThang;
-                ViewBag.CurrentYear = kyLuongNam;
                 return View();
             }
         }
 
+        // ======================= DETAILS =======================
+        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> Details(int id)
         {
             var item = await _bangTinhLuongService.GetByIdAsync(id);
@@ -106,6 +99,8 @@ namespace BangLuong.Controllers
             return View(item);
         }
 
+        // ======================= CREATE GET =======================
+        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> Create()
         {
             var nhanVienList = await _nhanVienService.GetAll();
@@ -113,8 +108,10 @@ namespace BangLuong.Controllers
             return View();
         }
 
+        // ======================= CREATE POST =======================
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> Create(BangTinhLuongRequest request)
         {
             if (ModelState.IsValid)
@@ -129,6 +126,8 @@ namespace BangLuong.Controllers
             return View(request);
         }
 
+        // ======================= EDIT GET =======================
+        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> Edit(int id)
         {
             var item = await _bangTinhLuongService.GetByIdAsync(id);
@@ -139,8 +138,10 @@ namespace BangLuong.Controllers
             return View(item);
         }
 
+        // ======================= EDIT POST =======================
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> Edit(int id, BangTinhLuongViewModel request)
         {
             if (ModelState.IsValid)
@@ -155,6 +156,8 @@ namespace BangLuong.Controllers
             return View(request);
         }
 
+        // ======================= DELETE GET =======================
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             var item = await _bangTinhLuongService.GetByIdAsync(id);
@@ -162,8 +165,10 @@ namespace BangLuong.Controllers
             return View(item);
         }
 
+        // ======================= DELETE POST =======================
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             await _bangTinhLuongService.DeleteAsync(id);

@@ -1,74 +1,139 @@
-@using static BangLuong.ViewModels.NguoiDungViewModels
-@model PaginatedList<NguoiDungViewModel>
+@model IEnumerable<BangLuong.ViewModels.NguoiDungViewModels.NguoiDungViewModel>
 
 @{
-    ViewData["Title"] = "Người Dùng";
-    var prevDisabledClass = !Model.HasPreviousPage ? "disabled" : "";
-    var nextDisabledClass = !Model.HasNextPage ? "disabled" : "";
+    ViewData["Title"] = "Quản Lý Người Dùng";
 }
 
-<h1>Người Dùng</h1>
-
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create New</a>
-</p>
-
-<form asp-action="Index" method="get" class="mb-3">
-    <div class="d-flex">
-        <input class="form-control me-2" placeholder="Search..." 
-               value="@ViewData["CurrentFilter"]" name="searchString" autocomplete="off" />
-        <button type="submit" class="btn btn-secondary">Search</button>
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2 class="mb-0">
+                <i class="bi bi-people"></i> Quản Lý Người Dùng
+            </h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Register", "NguoiDung")" class="btn btn-primary">
+                <i class="bi bi-person-plus"></i> Thêm Người Dùng
+            </a>
+        </div>
     </div>
-</form>
 
-<table class="table table-bordered table-striped">
-    <thead>
-        <tr>
-            <th>@Html.DisplayNameFor(model => model[0].MatKhau)</th>
-            <th>@Html.DisplayNameFor(model => model[0].PhanQuyen)</th>
-            <th>@Html.DisplayNameFor(model => model[0].TrangThai)</th>
-            <th>@Html.DisplayNameFor(model => model[0].MaNV)</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@Html.DisplayFor(modelItem => item.MatKhau)</td>
-                <td>@Html.DisplayFor(modelItem => item.PhanQuyen)</td>
-                <td>@Html.DisplayFor(modelItem => item.TrangThai)</td>
-                <td>@Html.DisplayFor(modelItem => item.MaNV)</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.MaNV" class="btn btn-warning btn-sm" title="Chỉnh sửa">
-                        <i class="fas fa-edit"></i> Edit
-                    </a> 
-                    <a asp-action="Details" asp-route-id="@item.MaNV" class="btn btn-info btn-sm text-white" title="Chi tiết">
-                        <i class="fas fa-info-circle"></i> Details
-                    </a> 
-                    <a asp-action="Delete" asp-route-id="@item.MaNV" class="btn btn-danger btn-sm" title="Xóa">
-                        <i class="fas fa-trash-alt"></i> Delete
+    <!-- Alert Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Table -->
+    <div class="card shadow">
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 12%">Mã NV</th>
+                                <th style="width: 20%">Tên Đăng Nhập</th>
+                                <th style="width: 25%">Email</th>
+                                <th style="width: 15%">Phân Quyền</th>
+                                <th style="width: 12%">Trạng Thái</th>
+                                <th style="width: 16%">Hành Động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-info">@user.MaNV</span>
+                                    </td>
+                                    <td>@user.UserName</td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(user.Email))
+                                        {
+                                            <a href="mailto:@user.Email">@user.Email</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @switch(user.PhanQuyen)
+                                        {
+                                            case "Admin":
+                                                <span class="badge bg-danger">@user.PhanQuyen</span>
+                                                break;
+                                            case "Manager":
+                                                <span class="badge bg-warning">@user.PhanQuyen</span>
+                                                break;
+                                            case "HR":
+                                                <span class="badge bg-primary">@user.PhanQuyen</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-secondary">@user.PhanQuyen</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (user.TrangThai == "Active")
+                                        {
+                                            <span class="badge bg-success">@user.TrangThai</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">@user.TrangThai</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("Edit", "NguoiDung", new { id = user.MaNV })" 
+                                           class="btn btn-sm btn-warning" title="Chỉnh sửa">
+                                            <i class="bi bi-pencil"></i> Sửa
+                                        </a>
+                                        <a href="@Url.Action("Delete", "NguoiDung", new { id = user.MaNV })" 
+                                           class="btn btn-sm btn-danger" title="Xóa">
+                                            <i class="bi bi-trash"></i> Xóa
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                    <p class="mt-3 text-muted">Không có dữ liệu người dùng</p>
+                    <a href="@Url.Action("Register", "NguoiDung")" class="btn btn-primary mt-2">
+                        <i class="bi bi-person-plus"></i> Thêm Người Dùng Mới
                     </a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                </div>
+            }
+        </div>
+    </div>
 
-<div class="d-flex justify-content-between">
-    <a asp-action="Index" 
-       asp-route-pageNumber="@(Model.PageIndex - 1)" 
-       asp-route-currentFilter="@ViewData["CurrentFilter"]" 
-       class="btn btn-outline-primary @prevDisabledClass">
-        Previous
-    </a>
-
-    <span>Page @Model.PageIndex of @Model.TotalPages</span>
-
-    <a asp-action="Index" 
-       asp-route-pageNumber="@(Model.PageIndex + 1)" 
-       asp-route-currentFilter="@ViewData["CurrentFilter"]" 
-       class="btn btn-outline-primary @nextDisabledClass">
-        Next
-    </a>
+    <!-- Summary -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="alert alert-light border" role="alert">
+                <i class="bi bi-info-circle"></i>
+                <strong>Tổng cộng:</strong> @Model.Count() người dùng
+            </div>
+        </div>
+    </div>
 </div>

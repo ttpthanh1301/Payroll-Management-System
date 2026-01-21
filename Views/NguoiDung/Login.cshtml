@@ -1,0 +1,161 @@
+@model BangLuong.ViewModels.NguoiDungViewModels.LoginRequest
+
+@{
+    ViewData["Title"] = "Đăng Nhập - Proton";
+}
+<style>
+    /* Ẩn các thành phần layout chính */
+    .main-header, .main-sidebar, footer.main-footer, .brand-link { display: none !important; }
+    .wrapper, .content-wrapper { padding-left: 0 !important; margin-left: 0 !important; }
+    html, body { height: 100%; }
+
+    /* === THAY ĐỔI MÀU NỀN TẠI ĐÂY === */
+    /* Sử dụng gradient xanh đậm hiện đại, chuyên nghiệp (Proton Style) */
+    body { 
+        background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%); /* Màu xanh đen công nghệ */
+        /* Hoặc phương án 2 (Xanh dương Proton sáng hơn): */
+        /* background: linear-gradient(135deg, #0061ff 0%, #60efff 100%); */
+        background-attachment: fixed;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .login-wrapper { 
+        min-height: 100vh; 
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        width: 100%; 
+        padding: 20px;
+    }
+
+    .login-card {
+        width: 600px; /* Thu gọn lại một chút cho cân đối hơn */
+        max-width: 100%;
+        border-radius: 15px; /* Bo góc mềm mại hơn */
+        overflow: hidden;
+        background: #ffffff; /* Nền trắng tinh khôi để nổi bật trên nền tối */
+        /* Tạo bóng đổ mạnh để form 'bay' lên khỏi nền */
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); 
+        border: none;
+    }
+
+    .login-card .card-header {
+        /* Header màu xanh Proton đặc trưng */
+        background: #007bff; /* Hoặc màu thương hiệu Proton của bạn */
+        color: #fff;
+        text-align: center;
+        padding: 25px 20px;
+        border-bottom: none;
+    }
+    
+    .login-card .card-header h3 {
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    /* Tinh chỉnh input */
+    .login-card .input-group-text { 
+        background-color: #f8f9fa; 
+        border-color: #ced4da;
+        color: #6c757d;
+    }
+    
+    .login-card .form-control:focus {
+        box-shadow: none;
+        border-color: #007bff;
+    }
+
+    .login-card .btn-success { 
+        background: #007bff; /* Đồng bộ màu nút với header */
+        border: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        padding: 12px;
+    }
+
+    .login-card .btn-success:hover {
+        background: #0056b3;
+        transform: translateY(-2px); /* Hiệu ứng nhấn nút */
+        box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+    }
+
+    .company-logo {
+        font-size: 3rem;
+        margin-bottom: 10px;
+        color: rgba(255,255,255,0.9);
+    }
+</style>
+
+<div class="login-wrapper">
+    <div class="login-card card">
+        <div class="card-header d-flex flex-column align-items-center">
+            <div class="company-logo">
+                <i class="fas fa-atom"></i> </div>
+            <h3 class="card-title mb-0">PROTON SYSTEM</h3>
+            <small class="text-white-50">Đăng nhập hệ thống quản lý lương</small>
+        </div>
+        
+        <div class="card-body p-4 p-md-5">
+            <div class="text-danger mb-3 text-center fw-bold" asp-validation-summary="All"></div>
+
+            <form asp-action="Login" asp-controller="NguoiDung" method="post">
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <div class="form-group mb-4">
+                    <label asp-for="MaNV" class="form-label fw-bold text-secondary">Mã Nhân Viên</label>
+                    <div class="input-group input-group-lg"> <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        <input asp-for="MaNV" class="form-control" placeholder="Nhập mã nhân viên..." />
+                    </div>
+                    <span asp-validation-for="MaNV" class="text-danger small"></span>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label asp-for="Password" class="form-label fw-bold text-secondary">Mật Khẩu</label>
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        <input asp-for="Password" type="password" class="form-control" placeholder="Nhập mật khẩu..." />
+                        <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input asp-for="RememberMe" type="checkbox" class="form-check-input" id="rememberCheck" />
+                        <label asp-for="RememberMe" class="form-check-label user-select-none" for="rememberCheck">Ghi nhớ tôi</label>
+                    </div>
+                    <a href="#" class="text-decoration-none small text-primary">Quên mật khẩu?</a>
+                </div>
+
+                <button class="btn btn-success btn-lg w-100 rounded-pill" type="submit">
+                    ĐĂNG NHẬP
+                </button>
+            </form>
+        </div>
+        
+        <div class="card-footer text-center bg-white border-0 pb-4">
+            <small class="text-muted">&copy; 2025 Proton Company. All rights reserved.</small>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.querySelector('input[name="Password"]');
+            const icon = this.querySelector('i');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+    </script>
+}

@@ -63,6 +63,8 @@ namespace BangLuong.Services
             string sortOrder,
             string currentFilter,
             string searchString,
+            int? kyLuongThang,
+            int? kyLuongNam,
             int? pageNumber,
             int pageSize)
         {
@@ -83,15 +85,30 @@ namespace BangLuong.Services
                 );
             }
 
+            // If specific month/year filter provided, apply it
+            if (kyLuongThang.HasValue && kyLuongNam.HasValue)
+            {
+                query = query.Where(th => th.KyLuongThang == kyLuongThang.Value && th.KyLuongNam == kyLuongNam.Value);
+            }
+
             query = sortOrder switch
             {
                 "month_desc" => query.OrderByDescending(th => th.KyLuongThang),
                 "year_desc" => query.OrderByDescending(th => th.KyLuongNam),
-                _ => query.OrderBy(th => th.KyLuongNam).ThenBy(th => th.KyLuongThang)
+                _ => query.OrderByDescending(th => th.KyLuongNam).ThenByDescending(th => th.KyLuongThang)
             };
 
-            var list = await query.ToListAsync();
-            var viewModels = _mapper.Map<IEnumerable<TongHopCongViewModel>>(list);
+            // Include NhanVien for name lookup
+            var list = await query.Include(x => x.NhanVien).ToListAsync();
+            var viewModels = _mapper.Map<List<TongHopCongViewModel>>(list);
+
+            // populate TenNhanVien from included navigation property
+            for (int i = 0; i < viewModels.Count; i++)
+            {
+                var vm = viewModels[i];
+                var ent = list[i];
+                vm.TenNhanVien = ent.NhanVien != null ? ent.NhanVien.HoTen : ent.MaNV;
+            }
 
             return PaginatedList<TongHopCongViewModel>.Create(viewModels, pageNumber ?? 1, pageSize);
         }

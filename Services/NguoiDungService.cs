@@ -1,112 +1,208 @@
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using AutoMapper;
 using BangLuong.Data;
 using BangLuong.Data.Entities;
+using BangLuong.ViewModels;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using static BangLuong.ViewModels.NguoiDungViewModels;
+using System.Security.Claims;
 
 namespace BangLuong.Services
 {
     public class NguoiDungService : INguoiDungService
     {
-        private readonly BangLuongDbContext _context;
+        private readonly UserManager<NguoiDung> _userManager;
+        private readonly SignInManager<NguoiDung> _signInManager;
+        private readonly RoleManager<IdentityRole> _roleManager;
         private readonly IMapper _mapper;
+        private readonly BangLuongDbContext _context;
 
-        public NguoiDungService(BangLuongDbContext context, IMapper mapper)
+        public NguoiDungService(
+            UserManager<NguoiDung> userManager,
+            SignInManager<NguoiDung> signInManager,
+            RoleManager<IdentityRole> roleManager,
+            IMapper mapper,
+            BangLuongDbContext context)
         {
-            _context = context;
+            _userManager = userManager;
+            _signInManager = signInManager;
+            _roleManager = roleManager;
             _mapper = mapper;
+            _context = context;
         }
-        public async Task<PaginatedList<NguoiDungViewModel>> GetAllFilter(
-            string sortOrder,
-            string currentFilter,
-            string searchString,
-            int? pageNumber,
-            int pageSize)
+
+        // ======================= AUTHENTICATE (Không còn dùng JWT) =======================
+        // Phương thức này có thể xóa hoặc giữ cho API
+        public async Task<string> Authenticate(NguoiDungViewModels.LoginRequest request)
         {
-            if (searchString != null)
-                pageNumber = 1;
-            else
-                searchString = currentFilter;
+            // Tìm user bằng UserName (MaNV)
+            var user = await _userManager.FindByNameAsync(request.MaNV);
+            if (user == null)
+                throw new Exception($"Không tìm thấy người dùng với mã nhân viên {request.MaNV}");
 
-            var query = from nd in _context.NguoiDung
-                        select nd;
+            // Kiểm tra trạng thái
+            if (user.TrangThai != "Active")
+                throw new Exception("Tài khoản đã bị vô hiệu hóa");
 
-            if (!string.IsNullOrEmpty(searchString))
+            // Kiểm tra mật khẩu
+            var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
+            if (!result.Succeeded)
+                throw new Exception("Đăng nhập không thành công. Vui lòng kiểm tra lại mật khẩu");
+
+            // Return thông báo thành công (không trả JWT nữa)
+            return "OK";
+        }
+
+        // ======================= REGISTER =======================
+        public async Task<bool> Register(NguoiDungViewModels.NguoiDungRequest request)
+        {
+            // Kiểm tra nhân viên tồn tại
+            var nhanVien = await _context.NhanVien.FirstOrDefaultAsync(x => x.MaNV == request.MaNV);
+            if (nhanVien == null)
+                throw new Exception("Nhân viên không tồn tại, không thể đăng ký user.");
+
+            // Kiểm tra user đã tồn tại chưa
+            var existingUser = await _userManager.FindByNameAsync(request.MaNV);
+            if (existingUser != null)
+                throw new Exception("Mã nhân viên này đã được đăng ký tài khoản.");
+
+            // Kiểm tra password không null
+            if (string.IsNullOrEmpty(request.Password))
+                throw new Exception("Mật khẩu không được để trống");
+
+            // Tạo user mới với MaNV là Id
+            var user = new NguoiDung
             {
-                query = query.Where(nd =>
-                    nd.MaNV.Contains(searchString) ||
-                    nd.PhanQuyen.Contains(searchString) ||
-                    nd.TrangThai.Contains(searchString)
-                );
-            }
-
-            query = sortOrder switch
-            {
-                "ma_desc" => query.OrderByDescending(nd => nd.MaNV),
-                "role" => query.OrderBy(nd => nd.PhanQuyen),
-                "role_desc" => query.OrderByDescending(nd => nd.PhanQuyen),
-                _ => query.OrderBy(nd => nd.MaNV)
+                Id = request.MaNV,
+                UserName = request.MaNV,
+                Email = request.Email,
+                PhanQuyen = request.PhanQuyen ?? "Employee",
+                TrangThai = request.TrangThai ?? "Active"
             };
 
-            var list = await query.ToListAsync();
-            var viewModels = _mapper.Map<IEnumerable<NguoiDungViewModel>>(list);
+            var result = await _userManager.CreateAsync(user, request.Password);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                throw new Exception($"Đăng ký thất bại: {errors}");
+            }
 
-            return PaginatedList<NguoiDungViewModel>.Create(viewModels, pageNumber ?? 1, pageSize);
-        }
+            // Gán role
+            if (!string.IsNullOrEmpty(request.PhanQuyen))
+            {
+                if (!await _roleManager.RoleExistsAsync(request.PhanQuyen))
+                    await _roleManager.CreateAsync(new IdentityRole(request.PhanQuyen));
 
-        public async Task<IEnumerable<NguoiDungViewModel>> GetAllAsync()
-        {
-            var list = await _context.NguoiDung
-                .Include(x => x.NhanVien)
-                .ToListAsync();
-            return _mapper.Map<IEnumerable<NguoiDungViewModel>>(list);
-        }
+                await _userManager.AddToRoleAsync(user, request.PhanQuyen);
+            }
 
-        public async Task<NguoiDungViewModel?> GetByIdAsync(string id)
-        {
-            var entity = await _context.NguoiDung
-                .Include(x => x.NhanVien)
-                .FirstOrDefaultAsync(x => x.MaNV == id);
-            return entity == null ? null : _mapper.Map<NguoiDungViewModel>(entity);
-        }
-
-        public async Task<bool> CreateAsync(NguoiDungRequest request)
-        {
-            var entity = _mapper.Map<NguoiDung>(request);
-            _context.NguoiDung.Add(entity);
-            await _context.SaveChangesAsync();
             return true;
         }
 
-        public async Task<bool> UpdateAsync(string id, NguoiDungViewModel viewModel)
+        // ======================= GET ALL =======================
+        public async Task<IEnumerable<NguoiDungViewModels.NguoiDungViewModel>> GetAll()
         {
-            if (id != viewModel.MaNV) return false;
+            var users = await _userManager.Users.ToListAsync();
+            return users.Select(u => new NguoiDungViewModels.NguoiDungViewModel
+            {
+                MaNV = u.Id,
+                Email = u.Email,
+                UserName = u.UserName,
+                PhanQuyen = u.PhanQuyen,
+                TrangThai = u.TrangThai
+            });
+        }
 
-            var entity = await _context.NguoiDung.FindAsync(id);
-            if (entity == null) return false;
+        // ======================= GET BY ID =======================
+        public async Task<NguoiDungViewModels.NguoiDungViewModel?> GetById(string maNV)
+        {
+            // Tìm bằng Id hoặc UserName
+            var user = await _userManager.FindByIdAsync(maNV);
+            if (user == null)
+                user = await _userManager.FindByNameAsync(maNV);
 
-            _mapper.Map(viewModel, entity);
-            _context.Update(entity);
-            await _context.SaveChangesAsync();
+            if (user == null)
+                return null;
+
+            return new NguoiDungViewModels.NguoiDungViewModel
+            {
+                MaNV = user.Id,
+                Email = user.Email,
+                UserName = user.UserName,
+                PhanQuyen = user.PhanQuyen,
+                TrangThai = user.TrangThai
+            };
+        }
+
+        // ======================= UPDATE =======================
+        public async Task<bool> Update(NguoiDungViewModels.NguoiDungRequest request)
+        {
+            var user = await _userManager.FindByIdAsync(request.MaNV);
+            if (user == null)
+                throw new Exception("Không tìm thấy người dùng");
+
+            // Cập nhật thông tin
+            user.PhanQuyen = request.PhanQuyen ?? user.PhanQuyen;
+            user.TrangThai = request.TrangThai ?? user.TrangThai;
+
+            if (!string.IsNullOrEmpty(request.Email))
+                user.Email = request.Email;
+
+            // Cập nhật mật khẩu nếu có
+            if (!string.IsNullOrEmpty(request.Password))
+            {
+                var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+                var resultPass = await _userManager.ResetPasswordAsync(user, token, request.Password);
+                if (!resultPass.Succeeded)
+                {
+                    var errors = string.Join(", ", resultPass.Errors.Select(e => e.Description));
+                    throw new Exception($"Cập nhật mật khẩu thất bại: {errors}");
+                }
+            }
+
+            // Cập nhật role
+            if (!string.IsNullOrEmpty(request.PhanQuyen))
+            {
+                var currentRoles = await _userManager.GetRolesAsync(user);
+                if (currentRoles.Any())
+                    await _userManager.RemoveFromRolesAsync(user, currentRoles);
+
+                if (!await _roleManager.RoleExistsAsync(request.PhanQuyen))
+                    await _roleManager.CreateAsync(new IdentityRole(request.PhanQuyen));
+
+                await _userManager.AddToRoleAsync(user, request.PhanQuyen);
+            }
+
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                throw new Exception($"Cập nhật thất bại: {errors}");
+            }
+
             return true;
         }
 
-        public async Task<bool> DeleteAsync(string id)
+        // ======================= DELETE =======================
+        public async Task<bool> Delete(string maNV)
         {
-            var entity = await _context.NguoiDung.FindAsync(id);
-            if (entity == null) return false;
+            var user = await _userManager.FindByIdAsync(maNV);
+            if (user == null)
+                throw new Exception("Không tìm thấy người dùng");
 
-            _context.NguoiDung.Remove(entity);
-            await _context.SaveChangesAsync();
+            // Xóa roles
+            var roles = await _userManager.GetRolesAsync(user);
+            if (roles.Any())
+                await _userManager.RemoveFromRolesAsync(user, roles);
+
+            // Xóa user
+            var result = await _userManager.DeleteAsync(user);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                throw new Exception($"Xóa thất bại: {errors}");
+            }
+
             return true;
-        }
-
-        public async Task<IEnumerable<string>> GetAllNhanVienIdsAsync()
-        {
-            return await _context.NhanVien.Select(x => x.MaNV).ToListAsync();
         }
     }
 }

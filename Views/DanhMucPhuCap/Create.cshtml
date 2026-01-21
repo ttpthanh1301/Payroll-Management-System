@@ -1,41 +1,64 @@
 @model DanhMucPhuCapViewModels.DanhMucPhuCapRequest
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Thêm mới Phụ Cấp";
 }
 
-<h1>Create</h1>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-lg border-0 rounded-4">
+                
+                @* --- HEADER --- *@
+                <div class="card-header bg-primary text-white text-center rounded-top-4">
+                    <h3 class="mb-0">
+                        <i class="fa fa-money-check-alt"></i> @ViewData["Title"]
+                    </h3>
+                </div>
 
-<h4>DanhMucPhuCap</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="MaPC" class="control-label"></label>
-                <input asp-for="MaPC" class="form-control" />
-                <span asp-validation-for="MaPC" class="text-danger"></span>
+                <div class="card-body p-4 p-md-5">
+                    <form asp-action="Create">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        @* LƯU Ý: Nếu MaPC trong database là tự động tăng (Identity), 
+                           bạn hãy xóa khối div "Mã Phụ Cấp" này đi.
+                           Nếu là mã thủ công (ví dụ: PC01), hãy giữ lại.
+                        *@
+                        <div class="mb-3">
+                            <label asp-for="MaPC" class="form-label fw-bold">Mã Phụ Cấp</label>
+                            <input asp-for="MaPC" class="form-control" placeholder="Nhập mã (VD: PC001)..." />
+                            <span asp-validation-for="MaPC" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="TenPhuCap" class="form-label fw-bold">Tên Phụ Cấp</label>
+                            <input asp-for="TenPhuCap" class="form-control" placeholder="Nhập tên phụ cấp..." />
+                            <span asp-validation-for="TenPhuCap" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="SoTien" class="form-label fw-bold">Số Tiền (VNĐ)</label>
+                            <div class="input-group">
+                                <input asp-for="SoTien" class="form-control" type="number" step="1000" placeholder="0" />
+                                <span class="input-group-text">VNĐ</span>
+                            </div>
+                            <span asp-validation-for="SoTien" class="text-danger small"></span>
+                        </div>
+
+                        @* --- BUTTONS --- *@
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                <i class="fa fa-arrow-left"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg px-4">
+                                <i class="fa fa-save"></i> Lưu lại
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="TenPhuCap" class="control-label"></label>
-                <input asp-for="TenPhuCap" class="form-control" />
-                <span asp-validation-for="TenPhuCap" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="SoTien" class="control-label"></label>
-                <input asp-for="SoTien" class="form-control" />
-                <span asp-validation-for="SoTien" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+        </div>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
 </div>
 
 @section Scripts {

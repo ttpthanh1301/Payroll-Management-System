@@ -2,14 +2,18 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using BangLuong.Services;
 using static BangLuong.ViewModels.DanhMucKyLuatViewModels;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BangLuong.Controllers
 {
+    [Authorize(Roles = "Admin,Manager")] 
+
     public class DanhMucKyLuatController : Controller
     {
         private readonly IDanhMucKyLuatService _danhMucKyLuatService;
 
-        public DanhMucKyLuatController(IDanhMucKyLuatService danhMucKyLuatService)
+/*************  ✨ Windsurf Command ⭐  *************/
+/*******  0399808e-9ccd-4cf9-afef-f1a585cc68fe  *******/        public DanhMucKyLuatController(IDanhMucKyLuatService danhMucKyLuatService)
         {
             _danhMucKyLuatService = danhMucKyLuatService;
         }

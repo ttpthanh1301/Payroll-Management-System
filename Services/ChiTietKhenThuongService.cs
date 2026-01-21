@@ -50,8 +50,22 @@ namespace BangLuong.Services
                 _ => query.OrderBy(ct => ct.NgayKhenThuong)
             };
 
-            var list = await query.ToListAsync();
-            var viewModels = _mapper.Map<IEnumerable<ChiTietKhenThuongViewModel>>(list);
+            // include related data (NhanVien, DanhMucKhenThuong) to populate display fields
+            var list = await query
+                .Include(x => x.NhanVien)
+                .Include(x => x.DanhMucKhenThuong)
+                .ToListAsync();
+
+            var viewModels = _mapper.Map<List<ChiTietKhenThuongViewModel>>(list);
+
+            for (int i = 0; i < viewModels.Count; i++)
+            {
+                var vm = viewModels[i];
+                var ent = list[i];
+                vm.TenNhanVien = ent.NhanVien != null ? ent.NhanVien.HoTen : ent.MaNV;
+                vm.TenKhenThuong = ent.DanhMucKhenThuong != null ? ent.DanhMucKhenThuong.TenKhenThuong : ent.MaKT;
+                vm.SoTien = ent.DanhMucKhenThuong != null ? ent.DanhMucKhenThuong.SoTien : (decimal?)null;
+            }
 
             return PaginatedList<ChiTietKhenThuongViewModel>.Create(viewModels, pageNumber ?? 1, pageSize);
         }

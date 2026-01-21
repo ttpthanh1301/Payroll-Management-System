@@ -17,387 +17,399 @@ build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = BangLuong
 build_property.RootNamespace = BangLuong
-build_property.ProjectDir = /Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/
+build_property.ProjectDir = /Users/tranthanh/Documents/Workspaces/BangLuong/
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 8.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = /Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong
+build_property.MSBuildProjectDirectory = /Users/tranthanh/Documents/Workspaces/BangLuong
 build_property._RazorSourceGeneratorDebug = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/BangTinhLuong/Create.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/BangTinhLuong/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQmFuZ1RpbmhMdW9uZy9DcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/BangTinhLuong/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/BangTinhLuong/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQmFuZ1RpbmhMdW9uZy9EZWxldGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/BangTinhLuong/Details.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/BangTinhLuong/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQmFuZ1RpbmhMdW9uZy9EZXRhaWxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/BangTinhLuong/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/BangTinhLuong/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQmFuZ1RpbmhMdW9uZy9FZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/BangTinhLuong/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/BangTinhLuong/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQmFuZ1RpbmhMdW9uZy9JbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/BangTinhLuong/TinhLuongTheoKy.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/BangTinhLuong/TinhLuongTheoKy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQmFuZ1RpbmhMdW9uZy9UaW5oTHVvbmdUaGVvS3kuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/BaoCao/BangLuongChiTiet.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/BaoCao/BangLuongChiTiet.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQmFvQ2FvL0JhbmdMdW9uZ0NoaVRpZXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/BaoCao/BaoCaoTongCong.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/BaoCao/BaoCaoTongCong.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQmFvQ2FvL0Jhb0Nhb1RvbmdDb25nLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/BaoCao/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/BaoCao/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQmFvQ2FvL0luZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/BaoCao/NhanSuTongHop.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/BaoCao/NhanSuTongHop.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQmFvQ2FvL05oYW5TdVRvbmdIb3AuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/BaoCao/PhieuLuongCaNhan.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/BaoCao/PhieuLuongCaNhan.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQmFvQ2FvL1BoaWV1THVvbmdDYU5oYW4uY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChamCong/Create.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChamCong/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hhbUNvbmcvQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChamCong/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChamCong/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hhbUNvbmcvRGVsZXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChamCong/Details.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChamCong/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hhbUNvbmcvRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChamCong/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChamCong/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hhbUNvbmcvRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChamCong/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChamCong/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hhbUNvbmcvSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChiTietKhenThuong/Create.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChiTietKhenThuong/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hpVGlldEtoZW5UaHVvbmcvQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChiTietKhenThuong/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChiTietKhenThuong/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hpVGlldEtoZW5UaHVvbmcvRGVsZXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChiTietKhenThuong/Details.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChiTietKhenThuong/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hpVGlldEtoZW5UaHVvbmcvRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChiTietKhenThuong/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChiTietKhenThuong/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hpVGlldEtoZW5UaHVvbmcvRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChiTietKhenThuong/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChiTietKhenThuong/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hpVGlldEtoZW5UaHVvbmcvSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChiTietKyLuat/Create.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChiTietKyLuat/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hpVGlldEt5THVhdC9DcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChiTietKyLuat/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChiTietKyLuat/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hpVGlldEt5THVhdC9EZWxldGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChiTietKyLuat/Details.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChiTietKyLuat/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hpVGlldEt5THVhdC9EZXRhaWxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChiTietKyLuat/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChiTietKyLuat/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hpVGlldEt5THVhdC9FZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChiTietKyLuat/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChiTietKyLuat/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hpVGlldEt5THVhdC9JbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChiTietPhuCap/Create.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChiTietPhuCap/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hpVGlldFBodUNhcC9DcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChiTietPhuCap/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChiTietPhuCap/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hpVGlldFBodUNhcC9EZWxldGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChiTietPhuCap/Details.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChiTietPhuCap/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hpVGlldFBodUNhcC9EZXRhaWxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChiTietPhuCap/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChiTietPhuCap/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hpVGlldFBodUNhcC9FZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChiTietPhuCap/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChiTietPhuCap/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hpVGlldFBodUNhcC9JbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChucVu/Create.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChucVu/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2h1Y1Z1L0NyZWF0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChucVu/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChucVu/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2h1Y1Z1L0RlbGV0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChucVu/Details.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChucVu/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2h1Y1Z1L0RldGFpbHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChucVu/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChucVu/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2h1Y1Z1L0VkaXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ChucVu/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ChucVu/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2h1Y1Z1L0luZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/DanhMucKhenThuong/Create.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/DanhMucKhenThuong/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRGFuaE11Y0toZW5UaHVvbmcvQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/DanhMucKhenThuong/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/DanhMucKhenThuong/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRGFuaE11Y0toZW5UaHVvbmcvRGVsZXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/DanhMucKhenThuong/Details.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/DanhMucKhenThuong/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRGFuaE11Y0toZW5UaHVvbmcvRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/DanhMucKhenThuong/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/DanhMucKhenThuong/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRGFuaE11Y0toZW5UaHVvbmcvRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/DanhMucKhenThuong/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/DanhMucKhenThuong/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRGFuaE11Y0toZW5UaHVvbmcvSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/DanhMucKyLuat/Create.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/DanhMucKyLuat/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRGFuaE11Y0t5THVhdC9DcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/DanhMucKyLuat/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/DanhMucKyLuat/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRGFuaE11Y0t5THVhdC9EZWxldGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/DanhMucKyLuat/Details.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/DanhMucKyLuat/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRGFuaE11Y0t5THVhdC9EZXRhaWxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/DanhMucKyLuat/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/DanhMucKyLuat/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRGFuaE11Y0t5THVhdC9FZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/DanhMucKyLuat/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/DanhMucKyLuat/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRGFuaE11Y0t5THVhdC9JbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/DanhMucPhuCap/Create.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/DanhMucPhuCap/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRGFuaE11Y1BodUNhcC9DcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/DanhMucPhuCap/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/DanhMucPhuCap/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRGFuaE11Y1BodUNhcC9EZWxldGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/DanhMucPhuCap/Details.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/DanhMucPhuCap/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRGFuaE11Y1BodUNhcC9EZXRhaWxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/DanhMucPhuCap/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/DanhMucPhuCap/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRGFuaE11Y1BodUNhcC9FZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/DanhMucPhuCap/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/DanhMucPhuCap/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRGFuaE11Y1BodUNhcC9JbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/Home/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9JbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/Home/Privacy.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9Qcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/HopDong/Create.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/Home/Welcome.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9XZWxjb21lLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/HopDong/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9wRG9uZy9DcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/HopDong/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/HopDong/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9wRG9uZy9EZWxldGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/HopDong/Details.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/HopDong/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9wRG9uZy9EZXRhaWxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/HopDong/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/HopDong/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9wRG9uZy9FZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/HopDong/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/HopDong/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9wRG9uZy9JbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NguoiDung/Create.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmd1b2lEdW5nL0NyZWF0ZS5jc2h0bWw=
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NguoiDung/AccessDenied.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmd1b2lEdW5nL0FjY2Vzc0RlbmllZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NguoiDung/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NguoiDung/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmd1b2lEdW5nL0RlbGV0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NguoiDung/Details.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmd1b2lEdW5nL0RldGFpbHMuY3NodG1s
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NguoiDung/DeleteConfirmed.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmd1b2lEdW5nL0RlbGV0ZUNvbmZpcm1lZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NguoiDung/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NguoiDung/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmd1b2lEdW5nL0VkaXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NguoiDung/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NguoiDung/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmd1b2lEdW5nL0luZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NguoiPhuThuoc/Create.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NguoiDung/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmd1b2lEdW5nL0xvZ2luLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NguoiDung/Register.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmd1b2lEdW5nL1JlZ2lzdGVyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NguoiPhuThuoc/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmd1b2lQaHVUaHVvYy9DcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NguoiPhuThuoc/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NguoiPhuThuoc/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmd1b2lQaHVUaHVvYy9EZWxldGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NguoiPhuThuoc/Details.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NguoiPhuThuoc/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmd1b2lQaHVUaHVvYy9EZXRhaWxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NguoiPhuThuoc/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NguoiPhuThuoc/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmd1b2lQaHVUaHVvYy9FZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NguoiPhuThuoc/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NguoiPhuThuoc/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmd1b2lQaHVUaHVvYy9JbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NhanVien/Create.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NhanVien/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmhhblZpZW4vQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NhanVien/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NhanVien/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmhhblZpZW4vRGVsZXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NhanVien/Details.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NhanVien/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmhhblZpZW4vRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NhanVien/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NhanVien/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmhhblZpZW4vRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NhanVien/Import.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NhanVien/Import.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmhhblZpZW4vSW1wb3J0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/NhanVien/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/NhanVien/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTmhhblZpZW4vSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/PhongBan/Create.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/PhongBan/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUGhvbmdCYW4vQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/PhongBan/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/PhongBan/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUGhvbmdCYW4vRGVsZXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/PhongBan/Details.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/PhongBan/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUGhvbmdCYW4vRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/PhongBan/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/PhongBan/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUGhvbmdCYW4vRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/PhongBan/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/PhongBan/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUGhvbmdCYW4vSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/Shared/Error.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL0Vycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/Shared/_ValidationScriptsPartial.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ThamSoHeThong/Create.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ThamSoHeThong/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVGhhbVNvSGVUaG9uZy9DcmVhdGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ThamSoHeThong/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ThamSoHeThong/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVGhhbVNvSGVUaG9uZy9EZWxldGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ThamSoHeThong/Details.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ThamSoHeThong/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVGhhbVNvSGVUaG9uZy9EZXRhaWxzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ThamSoHeThong/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ThamSoHeThong/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVGhhbVNvSGVUaG9uZy9FZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/ThamSoHeThong/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/ThamSoHeThong/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVGhhbVNvSGVUaG9uZy9JbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/TongHopCong/Create.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/TongHopCong/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVG9uZ0hvcENvbmcvQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/TongHopCong/Delete.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/TongHopCong/Delete.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVG9uZ0hvcENvbmcvRGVsZXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/TongHopCong/Details.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/TongHopCong/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVG9uZ0hvcENvbmcvRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/TongHopCong/Edit.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/TongHopCong/Edit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVG9uZ0hvcENvbmcvRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/TongHopCong/Index.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/TongHopCong/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVG9uZ0hvcENvbmcvSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/_ViewImports.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/_ViewStart.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/Users/tranthanh/Documents/Workspaces/Dotnet/BangLuong/Views/Shared/_Layout.cshtml]
+[/Users/tranthanh/Documents/Workspaces/BangLuong/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-a2zgeq2fd8

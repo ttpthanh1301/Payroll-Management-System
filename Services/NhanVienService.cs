@@ -12,60 +12,101 @@ public class NhanVienService : INhanVienService
 {
     private readonly BangLuongDbContext _context;
     private readonly IMapper _mapper;
+    
     public NhanVienService(BangLuongDbContext context, IMapper mapper)
     {
         _context = context;
         _mapper = mapper;
     }
     
-public async Task<PaginatedList<NhanVienViewModel>> GetAllFilter(
-    string sortOrder,
-    string currentFilter,
-    string searchString,
-    int? pageNumber,
-    int pageSize)
-{
-    if (searchString != null)
+    // ✅ SỬA LẠI: Dùng IQueryable để phân trang hiệu quả
+    public async Task<PaginatedList<NhanVienViewModel>> GetAllFilter(
+        string sortOrder,
+        string currentFilter,
+        string searchString,
+        int? pageNumber,
+        int pageSize)
     {
-        pageNumber = 1;
-    }
-    else
-    {
-        searchString = currentFilter;
-    }
+        var query = from nv in _context.NhanVien
+                    join pb in _context.PhongBan on nv.MaPB equals pb.MaPB into pbGroup
+                    from pb in pbGroup.DefaultIfEmpty()
+                    join cv in _context.ChucVu on nv.MaCV equals cv.MaCV into cvGroup
+                    from cv in cvGroup.DefaultIfEmpty()
+                    select new NhanVienViewModel
+                    {
+                        MaNV = nv.MaNV,
+                        HoTen = nv.HoTen,
+                        NgaySinh = nv.NgaySinh,
+                        GioiTinh = nv.GioiTinh,
+                        DiaChi = nv.DiaChi,
+                        SoDienThoai = nv.SoDienThoai,
+                        Email = nv.Email,
+                        CCCD = nv.CCCD,
+                        MaSoThue = nv.MaSoThue,
+                        TaiKhoanNganHang = nv.TaiKhoanNganHang,
+                        TenNganHang = nv.TenNganHang,
+                        NgayVaoLam = nv.NgayVaoLam,
+                        TrangThai = nv.TrangThai,
+                        MaPB = nv.MaPB,
+                        TenPhongBan = pb != null ? pb.TenPB : null,
+                        MaCV = nv.MaCV,
+                        TenChucVu = cv != null ? cv.TenCV : null
+                    };
 
-    var nhanVienQuery = from nv in _context.NhanVien
-                        select nv;
+        // Filter
+        if (!string.IsNullOrEmpty(searchString))
+        {
+            query = query.Where(s =>
+                s.HoTen.Contains(searchString) ||
+                s.MaNV.Contains(searchString) ||
+                (s.CCCD != null && s.CCCD.Contains(searchString))
+            );
+        }
 
-    if (!string.IsNullOrEmpty(searchString))
-    {
-        nhanVienQuery = nhanVienQuery.Where(s =>
-            s.HoTen.Contains(searchString) ||
-            s.MaNV.Contains(searchString) ||
-            (s.CCCD != null && s.CCCD.Contains(searchString))
+        // ✅ Sorting - Mặc định sắp xếp theo MaNV tăng dần
+        query = sortOrder switch
+        {
+            "manv" => query.OrderBy(s => s.MaNV),
+            "manv_desc" => query.OrderByDescending(s => s.MaNV),
+            "name_desc" => query.OrderByDescending(s => s.HoTen),
+            "date" => query.OrderBy(s => s.NgayVaoLam),
+            "date_desc" => query.OrderByDescending(s => s.NgayVaoLam),
+            _ => query.OrderBy(s => s.MaNV),
+        };
+
+        return await PaginatedList<NhanVienViewModel>.CreateAsync(
+            query.AsQueryable(),
+            pageNumber ?? 1,
+            pageSize
         );
     }
-
-    nhanVienQuery = sortOrder switch
-    {
-        "name_desc" => nhanVienQuery.OrderByDescending(s => s.HoTen),
-        "gender" => nhanVienQuery.OrderBy(s => s.GioiTinh),
-        "gender_desc" => nhanVienQuery.OrderByDescending(s => s.GioiTinh),
-        "date" => nhanVienQuery.OrderBy(s => s.NgayVaoLam),
-        "date_desc" => nhanVienQuery.OrderByDescending(s => s.NgayVaoLam),
-        _ => nhanVienQuery.OrderBy(s => s.HoTen),
-    };
-
-    var nhanVienList = await nhanVienQuery.ToListAsync();
-    var nhanVienViewModels = _mapper.Map<IEnumerable<NhanVienViewModel>>(nhanVienList);
-
-    // ✅ Sửa lại dòng này
-    return PaginatedList<NhanVienViewModel>.Create(nhanVienViewModels, pageNumber ?? 1, pageSize);
-}
-
-
+    
     public async Task<int> Create(NhanVienViewModels.NhanVienRequest request)
     {
+        // ✅ Kiểm tra trùng CCCD
+        if (!string.IsNullOrEmpty(request.CCCD))
+        {
+            var existingCCCD = await _context.NhanVien
+                .AnyAsync(nv => nv.CCCD == request.CCCD);
+            
+            if (existingCCCD)
+            {
+                throw new Exception($"CCCD '{request.CCCD}' đã tồn tại trong hệ thống!");
+            }
+        }
+        
+        // ✅ Kiểm tra trùng Mã số thuế
+        if (!string.IsNullOrEmpty(request.MaSoThue))
+        {
+            var existingMST = await _context.NhanVien
+                .AnyAsync(nv => nv.MaSoThue == request.MaSoThue);
+            
+            if (existingMST)
+            {
+                throw new Exception($"Mã số thuế '{request.MaSoThue}' đã tồn tại trong hệ thống!");
+            }
+        }
+
         var nhanVien = _mapper.Map<NhanVien>(request);
         _context.NhanVien.Add(nhanVien);
         return await _context.SaveChangesAsync();
@@ -73,13 +114,13 @@ public async Task<PaginatedList<NhanVienViewModel>> GetAllFilter(
 
     public async Task<int> Delete(string id)
     {
-        var nhanVien  = await _context.NhanVien.FindAsync(id);
-       if (nhanVien == null)
-            {
-                throw new Exception("Nhan vien does not exist");
-            }
-            _context.NhanVien.Remove(nhanVien);
-       return await _context.SaveChangesAsync();
+        var nhanVien = await _context.NhanVien.FindAsync(id);
+        if (nhanVien == null)
+        {
+            throw new Exception("Nhân viên không tồn tại");
+        }
+        _context.NhanVien.Remove(nhanVien);
+        return await _context.SaveChangesAsync();
     }
 
     public async Task<IEnumerable<NhanVienViewModels.NhanVienViewModel>> GetAll()
@@ -90,23 +131,72 @@ public async Task<PaginatedList<NhanVienViewModel>> GetAllFilter(
 
     public async Task<NhanVienViewModels.NhanVienViewModel> GetById(string id)
     {
-        var nhanVien  = await _context.NhanVien
-                .FirstOrDefaultAsync(m => m.MaNV == id);
-        if (nhanVien == null)
-            {
-                throw new Exception("Course does not exist");
-            }
-            return _mapper.Map<NhanVienViewModel>(nhanVien);
+        var query = from nv in _context.NhanVien
+                    where nv.MaNV == id
+                    join pb in _context.PhongBan on nv.MaPB equals pb.MaPB into pbGroup
+                    from pb in pbGroup.DefaultIfEmpty()
+                    join cv in _context.ChucVu on nv.MaCV equals cv.MaCV into cvGroup
+                    from cv in cvGroup.DefaultIfEmpty()
+                    select new NhanVienViewModel
+                    {
+                        MaNV = nv.MaNV,
+                        HoTen = nv.HoTen,
+                        NgaySinh = nv.NgaySinh,
+                        GioiTinh = nv.GioiTinh,
+                        DiaChi = nv.DiaChi,
+                        SoDienThoai = nv.SoDienThoai,
+                        Email = nv.Email,
+                        CCCD = nv.CCCD,
+                        MaSoThue = nv.MaSoThue,
+                        TaiKhoanNganHang = nv.TaiKhoanNganHang,
+                        TenNganHang = nv.TenNganHang,
+                        NgayVaoLam = nv.NgayVaoLam,
+                        TrangThai = nv.TrangThai,
+                        MaPB = nv.MaPB,
+                        TenPhongBan = pb != null ? pb.TenPB : null,
+                        MaCV = nv.MaCV,
+                        TenChucVu = cv != null ? cv.TenCV : null
+                    };
+
+        var result = await query.FirstOrDefaultAsync();
+        if (result == null)
+            throw new Exception("Nhân viên không tồn tại");
+        return result;
     }
 
     public async Task<int> Update(NhanVienViewModels.NhanVienViewModel request)
     {
-      if (!NhanVienExists(request.MaNV))
+        if (!NhanVienExists(request.MaNV))
+        {
+            throw new Exception("Nhân viên không tồn tại");
+        }
+        
+        // ✅ Kiểm tra trùng CCCD (loại trừ chính nhân viên đang sửa)
+        if (!string.IsNullOrEmpty(request.CCCD))
+        {
+            var existingCCCD = await _context.NhanVien
+                .AnyAsync(nv => nv.CCCD == request.CCCD && nv.MaNV != request.MaNV);
+            
+            if (existingCCCD)
             {
-                throw new Exception("Nhanvien does not exist");
+                throw new Exception($"CCCD '{request.CCCD}' đã được sử dụng bởi nhân viên khác!");
             }
-            _context.NhanVien.Update(_mapper.Map<NhanVien>(request));
-            return await _context.SaveChangesAsync();
+        }
+        
+        // ✅ Kiểm tra trùng Mã số thuế (loại trừ chính nhân viên đang sửa)
+        if (!string.IsNullOrEmpty(request.MaSoThue))
+        {
+            var existingMST = await _context.NhanVien
+                .AnyAsync(nv => nv.MaSoThue == request.MaSoThue && nv.MaNV != request.MaNV);
+            
+            if (existingMST)
+            {
+                throw new Exception($"Mã số thuế '{request.MaSoThue}' đã được sử dụng bởi nhân viên khác!");
+            }
+        }
+        
+        _context.NhanVien.Update(_mapper.Map<NhanVien>(request));
+        return await _context.SaveChangesAsync();
     }
 
     private bool NhanVienExists(string id)
@@ -166,97 +256,96 @@ public async Task<PaginatedList<NhanVienViewModel>> GetAllFilter(
             }
         }
     }
-          public async Task<(bool success, string message, int importedCount)> ImportFromExcel(IFormFile file)
+
+    public async Task<(bool success, string message, int importedCount)> ImportFromExcel(IFormFile file)
+    {
+        if (file == null || file.Length == 0)
         {
-            if (file == null || file.Length == 0)
-            {
-                return (false, "File không hợp lệ", 0);
-            }
-            
-            if (!file.FileName.EndsWith(".xlsx") && !file.FileName.EndsWith(".xls"))
-            {
-                return (false, "Chỉ chấp nhận file Excel (.xlsx, .xls)", 0);
-            }
-            
-            try
-            {
-                using (var stream = new MemoryStream())
-                {
-                    await file.CopyToAsync(stream);
-                    using (var workbook = new XLWorkbook(stream))
-                    {
-                        var worksheet = workbook.Worksheet(1);
-                        var rows = worksheet.RangeUsed().RowsUsed().Skip(1); // Skip header
-                        
-                        int importedCount = 0;
-                        var errors = new List<string>();
-                        
-                        foreach (var row in rows)
-                        {
-                            try
-                            {
-                                var maNV = row.Cell(1).GetValue<string>();
-                                
-                                // Kiểm tra nếu mã NV đã tồn tại
-                                var existingNV = await _context.NhanVien.FindAsync(maNV);
-                                
-                                var nhanVien = existingNV ?? new NhanVien { MaNV = maNV };
-                                
-                                nhanVien.HoTen = row.Cell(2).GetValue<string>();
-                                nhanVien.GioiTinh = row.Cell(3).GetValue<string>();
-                                
-                                // Parse NgaySinh
-                                var ngaySinhStr = row.Cell(4).GetValue<string>();
-                                if (DateTime.TryParseExact(ngaySinhStr, "dd/MM/yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime ngaySinh))
-                                {
-                                    nhanVien.NgaySinh = ngaySinh;
-                                }
-                                
-                                nhanVien.DiaChi = row.Cell(5).GetValue<string>();
-                                nhanVien.SoDienThoai = row.Cell(6).GetValue<string>();
-                                nhanVien.Email = row.Cell(7).GetValue<string>();
-                                nhanVien.CCCD = row.Cell(8).GetValue<string>();
-                                
-                                // Parse NgayVaoLam
-                                var ngayVaoLamStr = row.Cell(9).GetValue<string>();
-                                if (DateTime.TryParseExact(ngayVaoLamStr, "dd/MM/yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime ngayVaoLam))
-                                {
-                                    nhanVien.NgayVaoLam = ngayVaoLam;
-                                }
-                                
-                                if (existingNV == null)
-                                {
-                                    _context.NhanVien.Add(nhanVien);
-                                }
-                                else
-                                {
-                                    _context.NhanVien.Update(nhanVien);
-                                }
-                                
-                                importedCount++;
-                            }
-                            catch (Exception ex)
-                            {
-                                errors.Add($"Lỗi dòng {row.RowNumber()}: {ex.Message}");
-                            }
-                        }
-                        
-                        await _context.SaveChangesAsync();
-                        
-                        if (errors.Any())
-                        {
-                            return (true, $"Import thành công {importedCount} nhân viên. Có {errors.Count} lỗi: {string.Join(", ", errors)}", importedCount);
-                        }
-                        
-                        return (true, $"Import thành công {importedCount} nhân viên", importedCount);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                return (false, $"Lỗi khi import: {ex.Message}", 0);
-            }
+            return (false, "File không hợp lệ", 0);
         }
         
+        if (!file.FileName.EndsWith(".xlsx") && !file.FileName.EndsWith(".xls"))
+        {
+            return (false, "Chỉ chấp nhận file Excel (.xlsx, .xls)", 0);
+        }
+        
+        try
+        {
+            using (var stream = new MemoryStream())
+            {
+                await file.CopyToAsync(stream);
+                using (var workbook = new XLWorkbook(stream))
+                {
+                    var worksheet = workbook.Worksheet(1);
+                    var rows = worksheet.RangeUsed().RowsUsed().Skip(1); // Skip header
+                    
+                    int importedCount = 0;
+                    var errors = new List<string>();
+                    
+                    foreach (var row in rows)
+                    {
+                        try
+                        {
+                            var maNV = row.Cell(1).GetValue<string>();
+                            
+                            // Kiểm tra nếu mã NV đã tồn tại
+                            var existingNV = await _context.NhanVien.FindAsync(maNV);
+                            
+                            var nhanVien = existingNV ?? new NhanVien { MaNV = maNV };
+                            
+                            nhanVien.HoTen = row.Cell(2).GetValue<string>();
+                            nhanVien.GioiTinh = row.Cell(3).GetValue<string>();
+                            
+                            // Parse NgaySinh
+                            var ngaySinhStr = row.Cell(4).GetValue<string>();
+                            if (DateTime.TryParseExact(ngaySinhStr, "dd/MM/yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime ngaySinh))
+                            {
+                                nhanVien.NgaySinh = ngaySinh;
+                            }
+                            
+                            nhanVien.DiaChi = row.Cell(5).GetValue<string>();
+                            nhanVien.SoDienThoai = row.Cell(6).GetValue<string>();
+                            nhanVien.Email = row.Cell(7).GetValue<string>();
+                            nhanVien.CCCD = row.Cell(8).GetValue<string>();
+                            
+                            // Parse NgayVaoLam
+                            var ngayVaoLamStr = row.Cell(9).GetValue<string>();
+                            if (DateTime.TryParseExact(ngayVaoLamStr, "dd/MM/yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime ngayVaoLam))
+                            {
+                                nhanVien.NgayVaoLam = ngayVaoLam;
+                            }
+                            
+                            if (existingNV == null)
+                            {
+                                _context.NhanVien.Add(nhanVien);
+                            }
+                            else
+                            {
+                                _context.NhanVien.Update(nhanVien);
+                            }
+                            
+                            importedCount++;
+                        }
+                        catch (Exception ex)
+                        {
+                            errors.Add($"Lỗi dòng {row.RowNumber()}: {ex.Message}");
+                        }
+                    }
+                    
+                    await _context.SaveChangesAsync();
+                    
+                    if (errors.Any())
+                    {
+                        return (true, $"Import thành công {importedCount} nhân viên. Có {errors.Count} lỗi: {string.Join(", ", errors)}", importedCount);
+                    }
+                    
+                    return (true, $"Import thành công {importedCount} nhân viên", importedCount);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Lỗi khi import: {ex.Message}", 0);
+        }
+    }
 }
-

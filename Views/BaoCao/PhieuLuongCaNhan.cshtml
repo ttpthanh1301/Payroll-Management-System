@@ -16,11 +16,51 @@
             <!-- Bộ lọc -->
             <form asp-action="PhieuLuongCaNhan" method="get" class="mb-4">
                 <div class="row">
-                    <div class="col-md-3">
-                        <label>Mã Nhân Viên <span class="text-danger">*</span></label>
-                        <input type="text" name="maNV" class="form-control" value="@ViewBag.MaNV" 
-                               placeholder="Nhập mã NV..." required />
-                    </div>
+                    <!-- ✅ Hiển thị Mã NV của người đăng nhập -->
+                    @{
+                        var userRoleClaims = User?.Claims
+                            .Where(c => c.Type == "http://schemas.microsoft.com/ws/2008/06/identity/claims/role")
+                            .Select(c => c.Value)
+                            .ToList() ?? new List<string>();
+                        
+                        bool isEmployeeOnly = userRoleClaims?.Contains("Employee") == true && 
+                                            userRoleClaims?.Contains("Admin") != true && 
+                                            userRoleClaims?.Contains("Manager") != true;
+                        
+                        string currentUserName = User?.Identity?.Name ?? "";
+                    }
+
+                    @if (isEmployeeOnly)
+                    {
+                        <!-- Employee: Hiển thị text Mã NV của chính mình -->
+                        <div class="col-md-4">
+                            <label>Mã Nhân Viên</label>
+                            <div class="form-control bg-light" style="cursor: default;">
+                                <strong>@currentUserName</strong>
+                            </div>
+                            <input type="hidden" name="maNV" value="@currentUserName" />
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Admin/Manager: Dropdown chọn nhân viên -->
+                        <div class="col-md-4">
+                            <label>Chọn Nhân Viên <span class="text-danger">*</span></label>
+                            <select name="maNV" class="form-control" id="selectNhanVien" required>
+                                <option value="">-- Chọn nhân viên --</option>
+                                @if (ViewBag.DanhSachNhanVien != null)
+                                {
+                                    @foreach (BangLuong.ViewModels.NhanVienViewModels.NhanVienViewModel nv in ViewBag.DanhSachNhanVien)
+                                    {
+                                        <option value="@nv.MaNV" selected="@(nv.MaNV == ViewBag.MaNV)">
+                                            @nv.MaNV: @nv.HoTen
+                                        </option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    }
+
                     <div class="col-md-2">
                         <label>Tháng</label>
                         <select name="thang" class="form-control">
@@ -39,7 +79,7 @@
                             }
                         </select>
                     </div>
-                    <div class="col-md-5">
+                    <div class="col-md-4">
                         <label>&nbsp;</label><br />
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-search"></i> Xem Phiếu Lương
@@ -71,7 +111,7 @@
                 <div id="phieuLuong" class="border rounded p-4 bg-white" style="max-width: 900px; margin: 0 auto;">
                     <!-- Header -->
                     <div class="text-center mb-4">
-                        <h3 class="font-weight-bold">PHIẾU LƯƠNG (PAYSLIP)</h3>
+                        <h3 class="font-weight-bold">PHIẾU LƯƠNG CÁ NHÂN</h3>
                         <h5>Kỳ lương: Tháng @Model.KyLuongThang năm @Model.KyLuongNam</h5>
                     </div>
 
@@ -128,7 +168,7 @@
                                     <td class="text-right"><strong>@Model.TongKhenThuong.ToString("N0")</strong></td>
                                 </tr>
                                 <tr class="border-top">
-                                    <td class=" bg-success  p-2 mt-3"><strong>TỔNG THU NHẬP (GROSS):</strong></td>
+                                    <td class="bg-success text-white p-2 mt-3"><strong>TỔNG THU NHẬP (GROSS):</strong></td>
                                     <td class="text-right bg-success text-white p-2">
                                         <strong>@Model.TongThuNhap_GROSS.ToString("N0")</strong>
                                     </td>
@@ -212,7 +252,14 @@
             {
                 <div class="alert alert-info text-center py-5">
                     <i class="fas fa-search fa-3x mb-3"></i>
-                    <h5>Vui lòng nhập mã nhân viên và chọn kỳ lương để xem phiếu</h5>
+                    <h5>Không tìm thấy dữ liệu phiếu lương cho nhân viên này trong kỳ đã chọn</h5>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info text-center py-5">
+                    <i class="fas fa-info-circle fa-3x mb-3"></i>
+                    <h5>Vui lòng chọn nhân viên và kỳ lương để xem phiếu</h5>
                 </div>
             }
         </div>
@@ -248,6 +295,17 @@
             form.submit();
             document.body.removeChild(form);
         }
+
+        // Thêm Select2 cho dropdown đẹp hơn (tùy chọn)
+        $(document).ready(function() {
+            if (typeof $.fn.select2 !== 'undefined') {
+                $('#selectNhanVien').select2({
+                    placeholder: "-- Chọn nhân viên --",
+                    allowClear: true,
+                    width: '100%'
+                });
+            }
+        });
     </script>
 }
 
@@ -266,6 +324,11 @@
         
         #phieuLuong table td:last-child {
             min-width: 150px;
+        }
+
+        /* Style cho select dropdown */
+        #selectNhanVien {
+            font-size: 14px;
         }
     </style>
 }

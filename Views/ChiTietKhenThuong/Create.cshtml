@@ -1,44 +1,67 @@
 @model ChiTietKhenThuongViewModels.ChiTietKhenThuongRequest
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Thêm mới Chi Tiết Khen Thưởng";
 }
 
-<h1>Create</h1>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-lg border-0 rounded-4">
 
-<h4>ChiTietKhenThuong</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="NgayKhenThuong" class="control-label"></label>
-                <input asp-for="NgayKhenThuong" class="form-control" />
-                <span asp-validation-for="NgayKhenThuong" class="text-danger"></span>
+                <div class="card-header bg-primary text-white text-center rounded-top-4">
+                    <h3 class="mb-0"><i class="fa fa-award"></i> @ViewData["Title"]</h3>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <form asp-action="Create">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        @* === ĐÃ XÓA TRƯỜNG MaCTKT ĐỂ TRÁNH LỖI IDENTITY === *@
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Nhân Viên</label>
+                            <select asp-for="MaNV" class="form-select" 
+                                    asp-items="@(ViewData["MaNV"] as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>()))">
+                                <option value="">-- Chọn nhân viên --</option>
+                            </select>
+                            <span asp-validation-for="MaNV" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Khen Thưởng</label>
+                            <select asp-for="MaKT" class="form-select" 
+                                    asp-items="@(ViewData["MaKT"] as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>()))">
+                                <option value="">-- Chọn loại khen thưởng --</option>
+                            </select>
+                            <span asp-validation-for="MaKT" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NgayKhenThuong" class="form-label fw-semibold"></label>
+                            <input asp-for="NgayKhenThuong" class="form-control" type="date" />
+                            <span asp-validation-for="NgayKhenThuong" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="LyDo" class="form-label fw-semibold"></label>
+                            <textarea asp-for="LyDo" class="form-control" rows="3" placeholder="Nhập lý do khen thưởng..."></textarea>
+                            <span asp-validation-for="LyDo" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                <i class="fa fa-arrow-left"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fa fa-save"></i> Lưu lại
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="LyDo" class="control-label"></label>
-                <input asp-for="LyDo" class="form-control" />
-                <span asp-validation-for="LyDo" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="MaKT" class="control-label"></label>
-                <select asp-for="MaKT" class ="form-control" asp-items="ViewBag.MaKT"></select>
-            </div>
-            <div class="form-group">
-                <label asp-for="MaNV" class="control-label"></label>
-                <select asp-for="MaNV" class ="form-control" asp-items="ViewBag.MaNV"></select>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+        </div>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
 </div>
 
 @section Scripts {

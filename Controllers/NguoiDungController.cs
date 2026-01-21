@@ -1,105 +1,251 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using BangLuong.Services;
-using System.Threading.Tasks;
-using static BangLuong.ViewModels.NguoiDungViewModels;
+using BangLuong.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using SignInResult = Microsoft.AspNetCore.Identity.SignInResult;
 
 namespace BangLuong.Controllers
 {
+    // [Authorize] // Mặc định: tất cả user đã login
     public class NguoiDungController : Controller
     {
-        private readonly INguoiDungService _service;
+        private readonly INguoiDungService _nguoiDungService;
+        private readonly SignInManager<NguoiDung> _signInManager;
+        private readonly UserManager<NguoiDung> _userManager;
 
-        public NguoiDungController(INguoiDungService service)
+        public NguoiDungController(
+            INguoiDungService nguoiDungService,
+            SignInManager<NguoiDung> signInManager,
+            UserManager<NguoiDung> userManager)
         {
-            _service = service;
+            _nguoiDungService = nguoiDungService;
+            _signInManager = signInManager;
+            _userManager = userManager;
         }
 
-        public async Task<IActionResult> Index(
-          string sortOrder,
-          string currentFilter,
-          string searchString,
-          int? pageNumber)
+        // ======================= INDEX - CHỈ ADMIN/MANAGER =======================
+        // [Authorize(Roles = "Admin,Manager")]
+        public async Task<IActionResult> Index()
         {
-            int pageSize = 10; // Số bản ghi mỗi trang
-
-            var list = await _service.GetAllFilter(sortOrder, currentFilter, searchString, pageNumber, pageSize);
-
-            ViewData["CurrentSort"] = sortOrder;
-            ViewData["CurrentFilter"] = searchString;
-
-            return View(list);
+            try
+            {
+                var users = await _nguoiDungService.GetAll();
+                return View(users);
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Lỗi khi tải danh sách: {ex.Message}";
+                return View(new List<NguoiDungViewModels.NguoiDungViewModel>());
+            }
         }
 
-
-        public async Task<IActionResult> Details(string id)
+        // ======================= REGISTER =======================
+        // [Authorize(Roles = "Admin,Manager")]
+        public IActionResult Register()
         {
-            var item = await _service.GetByIdAsync(id);
-            if (item == null) return NotFound();
-            return View(item);
-        }
-
-        public async Task<IActionResult> Create()
-        {
-            var maNVList = await _service.GetAllNhanVienIdsAsync();
-            ViewData["MaNV"] = new SelectList(maNVList);
             return View();
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(NguoiDungRequest request)
+        // [Authorize(Roles = "Admin,Manager")]
+        public async Task<IActionResult> Register(NguoiDungViewModels.NguoiDungRequest request)
         {
+            if (string.IsNullOrEmpty(request.PhanQuyen))
+                ModelState.Remove("PhanQuyen");
+
             if (!ModelState.IsValid)
+                return View(request);
+
+            try
             {
-                var maNVList = await _service.GetAllNhanVienIdsAsync();
-                ViewData["MaNV"] = new SelectList(maNVList, request.MaNV);
+                var result = await _nguoiDungService.Register(request);
+                if (!result)
+                {
+                    ModelState.AddModelError("", "Đăng ký thất bại");
+                    return View(request);
+                }
+
+                TempData["SuccessMessage"] = "Đăng ký người dùng thành công!";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", ex.Message);
                 return View(request);
             }
-
-            await _service.CreateAsync(request);
-            return RedirectToAction(nameof(Index));
         }
 
+        // ======================= LOGIN =======================
+        [AllowAnonymous]
+        public IActionResult Login(string? returnUrl)
+        {
+            var login = new NguoiDungViewModels.LoginRequest
+            {
+                ReturnUrl = returnUrl
+            };
+            return View(login);
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(NguoiDungViewModels.LoginRequest login)
+        {
+            if (!ModelState.IsValid)
+                return View(login);
+
+            try
+            {
+                var appUser = await _userManager.FindByNameAsync(login.MaNV);
+
+                if (appUser != null)
+                {
+                    await _signInManager.SignOutAsync();
+
+                    SignInResult result = await _signInManager.PasswordSignInAsync(
+                        appUser,
+                        login.Password,
+                        login.RememberMe,
+                        false
+                    );
+
+                    if (result.Succeeded)
+                    {
+                        TempData["SuccessMessage"] = "Đăng nhập thành công!";
+                        // Redirect về Welcome page chung cho mọi user
+                        return RedirectToAction("Welcome", "Home");
+                    }
+                }
+
+                ModelState.AddModelError(nameof(login.MaNV), "Đăng nhập thất bại: Mã NV hoặc mật khẩu không đúng");
+                return View(login);
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                return View(login);
+            }
+        }
+
+        // ======================= LOGOUT =======================
+        public async Task<IActionResult> Logout()
+        {
+            await _signInManager.SignOutAsync();
+            TempData["SuccessMessage"] = "Đã đăng xuất thành công!";
+            return RedirectToAction(nameof(Login));
+        }
+
+        // ======================= ACCESS DENIED =======================
+        public IActionResult AccessDenied()
+        {
+            return View();
+        }
+
+        // ======================= EDIT =======================
+        // [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> Edit(string id)
         {
-            var item = await _service.GetByIdAsync(id);
-            if (item == null) return NotFound();
+            if (string.IsNullOrEmpty(id))
+                return BadRequest("Mã nhân viên không được để trống");
 
-            var maNVList = await _service.GetAllNhanVienIdsAsync();
-            ViewData["MaNV"] = new SelectList(maNVList, item.MaNV);
-            return View(item);
+            try
+            {
+                var user = await _nguoiDungService.GetById(id);
+                if (user == null)
+                    return NotFound("Không tìm thấy người dùng");
+
+                var editModel = new NguoiDungViewModels.NguoiDungRequest
+                {
+                    MaNV = user.MaNV,
+                    Email = user.Email,
+                    PhanQuyen = user.PhanQuyen,
+                    TrangThai = user.TrangThai
+                };
+                return View(editModel);
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+                return RedirectToAction(nameof(Index));
+            }
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(string id, NguoiDungViewModel viewModel)
+        // [Authorize(Roles = "Admin,Manager")]
+        public async Task<IActionResult> Edit(NguoiDungViewModels.NguoiDungRequest request)
         {
-            if (!ModelState.IsValid)
-            {
-                var maNVList = await _service.GetAllNhanVienIdsAsync();
-                ViewData["MaNV"] = new SelectList(maNVList, viewModel.MaNV);
-                return View(viewModel);
-            }
+            if (string.IsNullOrEmpty(request.Password))
+                ModelState.Remove("Password");
 
-            var result = await _service.UpdateAsync(id, viewModel);
-            if (!result) return NotFound();
-            return RedirectToAction(nameof(Index));
+            if (!ModelState.IsValid)
+                return View(request);
+
+            try
+            {
+                var result = await _nguoiDungService.Update(request);
+                if (!result)
+                {
+                    ModelState.AddModelError("", "Cập nhật thất bại");
+                    return View(request);
+                }
+
+                TempData["SuccessMessage"] = "Cập nhật thành công!";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                return View(request);
+            }
         }
 
+        // ======================= DELETE =======================
+        // [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(string id)
         {
-            var item = await _service.GetByIdAsync(id);
-            if (item == null) return NotFound();
-            return View(item);
+            if (string.IsNullOrEmpty(id))
+                return BadRequest("Mã nhân viên không được để trống");
+
+            try
+            {
+                var user = await _nguoiDungService.GetById(id);
+                if (user == null)
+                    return NotFound("Không tìm thấy người dùng");
+
+                return View(user);
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+                return RedirectToAction(nameof(Index));
+            }
         }
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        // [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(string id)
         {
-            await _service.DeleteAsync(id);
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                var result = await _nguoiDungService.Delete(id);
+                if (!result)
+                {
+                    TempData["ErrorMessage"] = "Xóa thất bại";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                TempData["SuccessMessage"] = "Xóa người dùng thành công!";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+                return RedirectToAction(nameof(Index));
+            }
         }
     }
 }

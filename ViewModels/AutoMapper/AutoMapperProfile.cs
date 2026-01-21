@@ -95,7 +95,8 @@ public class AutoMapperProfile : Profile
         CreateMap<TongHopCongRequest, TongHopCong>();
 
         // 15. Bảng tính lương
-        CreateMap<BangTinhLuong, BangTinhLuongViewModel>();
+        CreateMap<BangTinhLuong, BangTinhLuongViewModel>()
+            .ForMember(dest => dest.TenNhanVien, opt => opt.MapFrom(src => src.NhanVien != null ? src.NhanVien.HoTen : src.MaNV));
         CreateMap<BangTinhLuongViewModel, BangTinhLuong>();
         CreateMap<BangTinhLuongRequest, BangTinhLuong>();
         

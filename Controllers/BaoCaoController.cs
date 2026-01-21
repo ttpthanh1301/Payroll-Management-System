@@ -1,45 +1,70 @@
 using BangLuong.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using static BangLuong.ViewModels.NhanVienViewModels;
+using System;
+using System.Threading.Tasks;
 
 namespace BangLuong.Controllers
 {
+    [Authorize] // Tất cả actions yêu cầu đăng nhập
     public class BaoCaoController : Controller
     {
         private readonly IBaoCaoService _service;
         private readonly IExcelExportService _excelService;
+        private readonly UserManager<NguoiDung> _userManager;
 
-        public BaoCaoController(IBaoCaoService service, IExcelExportService excelService)
+        public BaoCaoController(
+            IBaoCaoService service,
+            IExcelExportService excelService,
+            UserManager<NguoiDung> userManager)
         {
             _service = service;
             _excelService = excelService;
+            _userManager = userManager;
         }
 
-        // Trang chính quản lý báo cáo
+        // ======================= INDEX =======================
+        [Authorize(Roles = "Admin,Manager")]
         public IActionResult Index()
         {
             return View();
         }
 
-        // 1. Báo cáo nhân sự tổng hợp
-        public async Task<IActionResult> NhanSuTongHop()
+        // ======================= Báo cáo nhân sự tổng hợp =======================
+        [Authorize(Roles = "Admin,Manager")]
+        public async Task<IActionResult> NhanSuTongHop(string phongBan = "")
         {
-            var model = await _service.GetBaoCaoNhanSuTongHopAsync();
-            return View(model);
+            ViewBag.PhongBan = phongBan;
+
+            // Lấy danh sách phòng ban để dropdown
+            ViewBag.DanhSachPhongBan = await _service.GetDanhSachPhongBanAsync();
+
+            // Lấy dữ liệu báo cáo, filter phòng ban nếu có
+            var data = await _service.GetBaoCaoNhanSuTongHopAsync(phongBan);
+
+            return View(data);
         }
 
         [HttpPost]
-        public async Task<IActionResult> ExportNhanSu()
+        [Authorize(Roles = "Admin,Manager")]
+        public async Task<IActionResult> ExportNhanSu(string phongBan = "")
         {
-            var data = await _service.GetBaoCaoNhanSuTongHopAsync();
+            var data = await _service.GetBaoCaoNhanSuTongHopAsync(phongBan);
             var fileBytes = _excelService.ExportBaoCaoNhanSu(data);
-            return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                       $"BaoCao_DanhSachNhanVien_{DateTime.Now:yyyyMMdd}.xlsx");
+            
+            var fileName = string.IsNullOrEmpty(phongBan) 
+                ? $"BaoCao_DanhSachNhanVien_{DateTime.Now:yyyyMMdd}.xlsx"
+                : $"BaoCao_DanhSachNhanVien_{phongBan}_{DateTime.Now:yyyyMMdd}.xlsx";
+            
+            return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
         }
 
-        // 2. Báo cáo tổng hợp chấm công (ĐÃ ĐỔI TÊN ACTION)
+        // ======================= 2. Báo cáo tổng hợp chấm công =======================
+        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> BaoCaoTongCong(int thang = 0, int nam = 0)
         {
-            // Set default values to current month/year if not provided
             if (thang == 0) thang = DateTime.Now.Month;
             if (nam == 0) nam = DateTime.Now.Year;
 
@@ -47,13 +72,12 @@ namespace BangLuong.Controllers
             ViewBag.Nam = nam;
 
             var model = await _service.GetBaoCaoTongHopCongAsync(thang, nam);
-            
-            // Explicitly trả về View có tên "BaocaoTongcong"
-          return View(model);
+            return View(model);
         }
 
         [HttpPost]
-        public async Task<IActionResult> ExportBaoCaoTongCong(int thang, int nam) // ĐÃ ĐỔI TÊN ACTION
+        [Authorize(Roles = "Admin,Manager")]
+        public async Task<IActionResult> ExportBaoCaoTongCong(int thang, int nam)
         {
             var data = await _service.GetBaoCaoTongHopCongAsync(thang, nam);
             var fileBytes = _excelService.ExportBaoCaoTongHopCong(data, thang, nam);
@@ -61,10 +85,10 @@ namespace BangLuong.Controllers
                        $"BaoCao_TongHopCong_{thang}_{nam}_{DateTime.Now:yyyyMMdd}.xlsx");
         }
 
-        // 3. Báo cáo bảng lương chi tiết
+        // ======================= 3. Báo cáo bảng lương chi tiết =======================
+        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> BangLuongChiTiet(int thang = 0, int nam = 0)
         {
-            // Set default values to current month/year if not provided
             if (thang == 0) thang = DateTime.Now.Month;
             if (nam == 0) nam = DateTime.Now.Year;
 
@@ -76,6 +100,7 @@ namespace BangLuong.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> ExportBangLuong(int thang, int nam)
         {
             var data = await _service.GetBaoCaoBangLuongChiTietAsync(thang, nam);
@@ -84,35 +109,83 @@ namespace BangLuong.Controllers
                        $"BaoCao_BangLuong_{thang}_{nam}_{DateTime.Now:yyyyMMdd}.xlsx");
         }
 
-        // 4. Phiếu lương cá nhân
+        // ======================= 4. Phiếu lương cá nhân =======================
+        // ✅ FIX: Employee chỉ xem được phiếu lương của mình
+        [Authorize(Roles = "Admin,Manager,Employee")]
         public async Task<IActionResult> PhieuLuongCaNhan(string maNV = "", int thang = 0, int nam = 0)
         {
-            // Set default values
             if (thang == 0) thang = DateTime.Now.Month;
             if (nam == 0) nam = DateTime.Now.Year;
+
+            var currentUser = await _userManager.GetUserAsync(User);
+            if (currentUser == null)
+                return RedirectToAction("Login", "NguoiDung");
+
+            var userRoles = await _userManager.GetRolesAsync(currentUser);
+
+            // ================= Employee chỉ xem phiếu của chính mình =================
+            if (userRoles.Contains("Employee") && !userRoles.Contains("Admin") && !userRoles.Contains("Manager"))
+            {
+                maNV = currentUser.MaNV; // dùng MaNV thực sự của nhân viên
+            }
 
             ViewBag.MaNV = maNV;
             ViewBag.Thang = thang;
             ViewBag.Nam = nam;
 
-            if (string.IsNullOrEmpty(maNV))
+            // ================= Admin/Manager =================
+            if (userRoles.Contains("Admin") || userRoles.Contains("Manager"))
             {
+                var danhSachNhanVien = await _service.GetDanhSachNhanVienAsync();
+                ViewBag.DanhSachNhanVien = danhSachNhanVien;
+
+                // Nếu chưa chọn nhân viên thì chỉ hiển thị dropdown, không gọi dữ liệu
+                if (string.IsNullOrEmpty(maNV))
+                    return View();
+
+                var adminModel = await _service.GetPhieuLuongCaNhanAsync(maNV, thang, nam);
+                if (adminModel == null)
+                {
+                    TempData["ErrorMessage"] = "Không tìm thấy phiếu lương của nhân viên này!";
+                    return View();
+                }
+                return View(adminModel);
+            }
+
+            // ================= Employee =================
+            // Employee sẽ không hiển thị dropdown, chỉ xem phiếu của mình
+            var employeeModel = await _service.GetPhieuLuongCaNhanAsync(maNV, thang, nam);
+            if (employeeModel == null)
+            {
+                TempData["ErrorMessage"] = "Không tìm thấy phiếu lương của bạn!";
                 return View();
             }
 
-            var model = await _service.GetPhieuLuongCaNhanAsync(maNV, thang, nam);
-            if (model == null)
-            {
-                TempData["ErrorMessage"] = "Không tìm thấy phiếu lương của nhân viên này!";
-                return View();
-            }
-
-            return View(model);
+            return View(employeeModel);
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin,Manager,Employee")]
         public async Task<IActionResult> ExportPhieuLuong(string maNV, int thang, int nam)
         {
+            // ✅ FIX: Kiểm tra quyền - Employee chỉ export được phiếu của mình
+            var currentUser = await _userManager.GetUserAsync(HttpContext.User);
+            if (currentUser == null)
+            {
+                return RedirectToAction("Login", "NguoiDung");
+            }
+
+            var userRoles = await _userManager.GetRolesAsync(currentUser);
+
+            if (userRoles.Contains("Employee") && !userRoles.Contains("Admin") && !userRoles.Contains("Manager"))
+            {
+                // Employee chỉ được export phiếu của chính mình
+                if (maNV != currentUser.Id)
+                {
+                    return Forbid(); // 403 Forbidden
+                }
+            }
+
             var data = await _service.GetPhieuLuongCaNhanAsync(maNV, thang, nam);
             if (data == null)
             {

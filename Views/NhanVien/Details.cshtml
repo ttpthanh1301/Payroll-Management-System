@@ -1,102 +1,157 @@
 @model BangLuong.ViewModels.NhanVienViewModels.NhanVienViewModel;
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Hồ sơ nhân viên";
 }
 
-<h1>Details</h1>
+<style>
+    .profile-label {
+        font-weight: 600;
+        color: #555;
+        margin-bottom: 0.25rem;
+    }
+    .profile-value {
+        font-size: 1rem;
+        color: #000;
+        margin-bottom: 1rem;
+    }
+    .section-title {
+        color: #0d6efd; /* Màu primary */
+        font-weight: 700;
+        border-bottom: 2px solid #f0f2f5;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        margin-top: 10px;
+    }
+</style>
 
-<div>
-    <h4>NhanVien</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HoTen)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HoTen)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NgaySinh)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NgaySinh)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.GioiTinh)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.GioiTinh)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CCCD)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CCCD)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.DiaChi)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.DiaChi)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SoDienThoai)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SoDienThoai)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Email)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Email)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MaSoThue)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MaSoThue)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TaiKhoanNganHang)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TaiKhoanNganHang)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TenNganHang)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TenNganHang)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NgayVaoLam)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NgayVaoLam)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TrangThai)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TrangThai)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MaPB)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MaPB)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MaCV)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MaCV)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.MaNV">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+<div class="container-fluid px-4 mt-4">
+    <div class="card shadow-lg border-0 rounded-4">
+        
+        @* --- HEADER --- *@
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center rounded-top-4">
+            <h3 class="mb-0"><i class="fa fa-id-card"></i> @ViewData["Title"]</h3>
+            <div>
+                @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                {
+                    <a asp-action="Index" class="btn btn-light text-primary fw-bold">
+                        <i class="fa fa-arrow-left"></i> Quay lại
+                    </a>
+                }
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="row">
+                
+                @* --- CỘT TRÁI: AVATAR & TÓM TẮT --- *@
+                <div class="col-lg-3 col-md-4 text-center border-end pe-md-4 mb-4 mb-md-0">
+                    <div class="position-relative d-inline-block mb-3">
+                        <img src="~/dist/img/user2-160x160.jpg" class="rounded-circle img-thumbnail shadow-sm" 
+                             style="width: 160px; height: 160px; object-fit: cover;" alt="Avatar" />
+                    </div>
+                    
+                    <h4 class="fw-bold text-primary">@Model.HoTen</h4>
+                    <p class="text-muted fw-bold mb-2">@Model.MaNV</p>
+                    
+                    @* Badge trạng thái *@
+                    @if (Model.TrangThai == "Đang làm việc" || Model.TrangThai == "Chính thức")
+                    {
+                        <span class="badge bg-success rounded-pill px-3 py-2">@Model.TrangThai</span>
+                    }
+                    else if (Model.TrangThai == "Nghỉ việc")
+                    {
+                        <span class="badge bg-danger rounded-pill px-3 py-2">@Model.TrangThai</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark rounded-pill px-3 py-2">@Model.TrangThai</span>
+                    }
+
+                    <div class="mt-4 d-grid gap-2">
+                        @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@Model.MaNV" class="btn btn-warning fw-bold">
+                                <i class="fa fa-edit"></i> Chỉnh sửa hồ sơ
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                @* --- CỘT PHẢI: CHI TIẾT --- *@
+                <div class="col-lg-9 col-md-8 ps-md-4">
+                    
+                    @* Nhóm 1: Thông tin cá nhân *@
+                    <h5 class="section-title"><i class="fa fa-user me-2"></i> Thông tin cá nhân</h5>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="profile-label">Ngày sinh</div>
+                            <div class="profile-value">@(Model.NgaySinh.HasValue ? Model.NgaySinh.Value.ToString("dd/MM/yyyy") : "-")</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="profile-label">Giới tính</div>
+                            <div class="profile-value">@Model.GioiTinh</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="profile-label">CCCD/CMND</div>
+                            <div class="profile-value">@Model.CCCD</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="profile-label">Mã số thuế</div>
+                            <div class="profile-value">@(string.IsNullOrEmpty(Model.MaSoThue) ? "Chưa cập nhật" : Model.MaSoThue)</div>
+                        </div>
+                    </div>
+
+                    @* Nhóm 2: Liên hệ *@
+                    <h5 class="section-title mt-3"><i class="fa fa-address-book me-2"></i> Thông tin liên hệ</h5>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="profile-label">Số điện thoại</div>
+                            <div class="profile-value"><i class="fa fa-phone text-muted me-1"></i> @Model.SoDienThoai</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="profile-label">Email</div>
+                            <div class="profile-value"><i class="fa fa-envelope text-muted me-1"></i> @Model.Email</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="profile-label">Địa chỉ</div>
+                            <div class="profile-value"><i class="fa fa-map-marker-alt text-muted me-1"></i> @Model.DiaChi</div>
+                        </div>
+                    </div>
+
+                    @* Nhóm 3: Công việc & Tài chính *@
+                    <h5 class="section-title mt-3"><i class="fa fa-briefcase me-2"></i> Công việc & Tài chính</h5>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="profile-label">Phòng ban</div>
+                            <div class="profile-value">@(string.IsNullOrEmpty(Model.TenPhongBan) ? "-" : Model.TenPhongBan)</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="profile-label">Chức vụ</div>
+                            <div class="profile-value">@(string.IsNullOrEmpty(Model.TenChucVu) ? "-" : Model.TenChucVu)</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="profile-label">Ngày vào làm</div>
+                            <div class="profile-value">@Model.NgayVaoLam.ToString("dd/MM/yyyy")</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="profile-label">Tài khoản ngân hàng</div>
+                            <div class="profile-value">
+                                @if (!string.IsNullOrEmpty(Model.TaiKhoanNganHang))
+                                {
+                                    <span>@Model.TaiKhoanNganHang</span>
+                                    <span class="text-muted small">(@Model.TenNganHang)</span>
+                                }
+                                else
+                                {
+                                    <span>Chưa cập nhật</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

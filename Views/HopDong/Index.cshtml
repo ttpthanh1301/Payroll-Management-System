@@ -1,94 +1,284 @@
 @using static BangLuong.ViewModels.HopDongViewModels
-
 @model PaginatedList<HopDongViewModel>
 
 @{
-    ViewData["Title"] = "Hợp Đồng";
-    var prevDisabledClass = !Model.HasPreviousPage ? "disabled" : "";
-    var nextDisabledClass = !Model.HasNextPage ? "disabled" : "";
+    bool isAdminOrManager = ViewBag.IsAdminOrManager ?? false;
+    // 1. Sửa tiêu đề theo vai trò
+    ViewData["Title"] = isAdminOrManager ? "Danh sách Hợp Đồng" : "Hợp đồng của bạn";
+    
+    var prevDisabled = !Model.HasPreviousPage ? "disabled" : "";
+    var nextDisabled = !Model.HasNextPage ? "disabled" : "";
 }
 
-<h1>Hợp Đồng</h1>
+@inject BangLuong.Data.BangLuongDbContext _db
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create New</a>
-</p>
+@* --- CSS STYLE GIỐNG TRANG PROFILE --- *@
+<style>
+    .profile-label {
+        font-weight: 600;
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-bottom: 2px;
+    }
+    .profile-value {
+        font-size: 1rem;
+        font-weight: 500;
+        color: #212529;
+        margin-bottom: 12px;
+    }
+    .section-title {
+        color: #0d6efd;
+        font-weight: 700;
+        border-bottom: 2px solid #f0f2f5;
+        padding-bottom: 8px;
+        margin-bottom: 16px;
+        margin-top: 8px;
+        font-size: 1.1rem;
+    }
+    
+    /* Style cho bảng Admin */
+    table.table { border-collapse: separate !important; border-spacing: 0 6px; }
+    table.table th, table.table td { padding: 12px 15px; vertical-align: middle; white-space: nowrap; }
+    table.table thead th { text-align: center; background-color: #e9ecef; }
+    table.table tbody tr:hover { background-color: #f8f9fa; }
+</style>
 
-<form asp-action="Index" method="get" class="mb-3">
-    <div class="d-flex">
-        <input class="form-control me-2" placeholder="Search..." 
-               value="@ViewData["CurrentFilter"]" name="searchString" autocomplete="off" />
-        <button type="submit" class="btn btn-secondary">Search</button>
-    </div>
-</form>
-
-<table class="table table-bordered table-striped">
-    <thead>
-        <tr>
-            <th>@Html.DisplayNameFor(model => model[0].SoHopDong)</th>
-            <th>@Html.DisplayNameFor(model => model[0].LoaiHD)</th>
-            <th>@Html.DisplayNameFor(model => model[0].NgayBatDau)</th>
-            <th>@Html.DisplayNameFor(model => model[0].NgayKetThuc)</th>
-            <th>@Html.DisplayNameFor(model => model[0].LuongCoBan)</th>
-            <th>@Html.DisplayNameFor(model => model[0].PhuCapAnTrua)</th>
-            <th>@Html.DisplayNameFor(model => model[0].PhuCapXangXe)</th>
-            <th>@Html.DisplayNameFor(model => model[0].PhuCapDienThoai)</th>
-            <th>@Html.DisplayNameFor(model => model[0].PhuCapTrachNhiem)</th>
-            <th>@Html.DisplayNameFor(model => model[0].PhuCapKhac)</th>
-            <th>@Html.DisplayNameFor(model => model[0].TrangThai)</th>
-            <th>@Html.DisplayNameFor(model => model[0].MaNV)</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
+<div class="container-fluid px-4 mt-4">
+    
+    @* --- HEADER CHUNG --- *@
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary mb-0"><i class="fas fa-file-contract"></i> @ViewData["Title"]</h3>
+        @if (isAdminOrManager)
         {
-            <tr>
-                <td>@Html.DisplayFor(modelItem => item.SoHopDong)</td>
-                <td>@Html.DisplayFor(modelItem => item.LoaiHD)</td>
-                <td>@Html.DisplayFor(modelItem => item.NgayBatDau)</td>
-                <td>@Html.DisplayFor(modelItem => item.NgayKetThuc)</td>
-                <td>@Html.DisplayFor(modelItem => item.LuongCoBan)</td>
-                <td>@Html.DisplayFor(modelItem => item.PhuCapAnTrua)</td>
-                <td>@Html.DisplayFor(modelItem => item.PhuCapXangXe)</td>
-                <td>@Html.DisplayFor(modelItem => item.PhuCapDienThoai)</td>
-                <td>@Html.DisplayFor(modelItem => item.PhuCapTrachNhiem)</td>
-                <td>@Html.DisplayFor(modelItem => item.PhuCapKhac)</td>
-                <td>@Html.DisplayFor(modelItem => item.TrangThai)</td>
-                <td>@Html.DisplayFor(modelItem => item.MaNV)</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.MaHD" class="btn btn-warning btn-sm" title="Edit">
-                        <i class="fa fa-edit"></i>
-                        Edit
-                    </a> 
-                    <a asp-action="Details" asp-route-id="@item.MaHD" class="btn btn-info btn-sm text-white" title="Details">
-                        <i class="fa fa-info-circle"></i>
-                        Detail
-                    </a> 
-                    <a asp-action="Delete" asp-route-id="@item.MaHD" class="btn btn-danger btn-sm" title="Delete">
-                        <i class="fa fa-trash-alt"></i>
-                        Delete
-                    </a>
-                </td>
-            </tr>
+            <a asp-action="Create" class="btn btn-success shadow-sm">
+                <i class="fas fa-plus-circle"></i> Thêm mới
+            </a>
         }
-    </tbody>
-</table>
+    </div>
 
-<div class="d-flex justify-content-between">
-    <a asp-action="Index" 
-       asp-route-pageNumber="@(Model.PageIndex - 1)" 
-       asp-route-currentFilter="@ViewData["CurrentFilter"]" 
-       class="btn btn-outline-primary @prevDisabledClass">
-        Previous
-    </a>
+    @* --- TÌM KIẾM (Chỉ hiện cho Admin/Manager) --- *@
+    @if (isAdminOrManager)
+    {
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+            <div class="card-body py-3">
+                <form asp-action="Index" method="get">
+                    <div class="input-group">
+                        <input class="form-control border-end-0" name="searchString" value="@ViewData["CurrentFilter"]" placeholder="Tìm theo số hợp đồng, tên nhân viên..." autocomplete="off" />
+                        <button class="btn btn-outline-secondary border-start-0" type="submit"><i class="fas fa-search"></i></button>
+                        @if (!string.IsNullOrEmpty(ViewData["CurrentFilter"]?.ToString()))
+                        {
+                            <a asp-action="Index" class="btn btn-light border ms-2"><i class="fas fa-times"></i> Xóa lọc</a>
+                        }
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
 
-    <span>Page @Model.PageIndex of @Model.TotalPages</span>
+    @* ==========================================
+       GIAO DIỆN ADMIN: HIỂN THỊ DẠNG BẢNG (TABLE)
+       ========================================== *@
+    @if (isAdminOrManager)
+    {
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-primary text-center">
+                            <tr>
+                                <th>Số Hợp Đồng</th>
+                                <th>Nhân Viên</th>
+                                <th>Loại HĐ</th>
+                                <th>Ngày Hiệu Lực</th>
+                                <th>Lương Cơ Bản</th>
+                                <th>Trạng Thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Any())
+                            {
+                                foreach (var item in Model)
+                                {
+                                    var nv = _db.NhanVien.FirstOrDefault(n => n.MaNV == item.MaNV);
+                                    <tr>
+                                        <td class="fw-bold text-primary">@item.SoHopDong</td>
+                                        <td>
+                                            <div class="d-flex flex-column">
+                                                <span class="fw-bold">@((nv != null) ? nv.HoTen : "Không xác định")</span>
+                                                <small class="text-muted">@item.MaNV</small>
+                                            </div>
+                                        </td>
+                                        <td class="text-center"><span class="badge bg-info text-dark">@item.LoaiHD</span></td>
+                                        <td class="text-center">
+                                            @item.NgayBatDau.ToString("dd/MM/yyyy") 
+                                            @if(item.NgayKetThuc.HasValue) { <span> - @item.NgayKetThuc.Value.ToString("dd/MM/yyyy")</span> }
+                                        </td>
+                                        <td class="text-end fw-bold text-success">@item.LuongCoBan.ToString("N0")</td>
+                                        <td class="text-center">
+                                            @if (item.TrangThai == "Đang hiệu lực") { <span class="badge bg-success">Hiệu lực</span> }
+                                            else if (item.TrangThai == "Hết hiệu lực") { <span class="badge bg-secondary">Hết hạn</span> }
+                                            else { <span class="badge bg-danger">@item.TrangThai</span> }
+                                        </td>
+                                        <td class="text-center">
+                                            <a asp-action="Details" asp-route-id="@item.MaHD" class="btn btn-sm btn-info text-white" title="Chi tiết"><i class="fas fa-info-circle"></i></a>
+                                            <a asp-action="Edit" asp-route-id="@item.MaHD" class="btn btn-sm btn-warning" title="Sửa"><i class="fas fa-edit"></i></a>
+                                            <a asp-action="Delete" asp-route-id="@item.MaHD" class="btn btn-sm btn-danger" title="Xóa" onclick="return confirm('Xóa hợp đồng này?');"><i class="fas fa-trash-alt"></i></a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr><td colspan="7" class="text-center py-4 text-muted">Không có dữ liệu hợp đồng.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        @* --- PAGINATION CHO ADMIN (Luôn hiện) --- *@
+        <div class="d-flex justify-content-between align-items-center mt-4 mb-5">
+            <a asp-action="Index" asp-route-pageNumber="@(Model.PageIndex - 1)" asp-route-currentFilter="@ViewData["CurrentFilter"]" class="btn btn-outline-primary @prevDisabled">
+                <i class="fas fa-chevron-left"></i> Trước
+            </a>
+            <span class="fw-semibold text-muted">Trang @Model.PageIndex / @Model.TotalPages</span>
+            <a asp-action="Index" asp-route-pageNumber="@(Model.PageIndex + 1)" asp-route-currentFilter="@ViewData["CurrentFilter"]" class="btn btn-outline-primary @nextDisabled">
+                Sau <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    }
+    
+    @* ==========================================
+       GIAO DIỆN NHÂN VIÊN: HIỂN THỊ DẠNG PROFILE CARD
+       ========================================== *@
+    else
+    {
+        @if (Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                var nv = _db.NhanVien.FirstOrDefault(n => n.MaNV == item.MaNV);
+                
+                <div class="card shadow-lg border-0 rounded-4 mb-4">
+                    @* Header Card *@
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 border-bottom">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 45px; height: 45px;">
+                                <i class="fas fa-file-signature fa-lg"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-0 fw-bold text-primary">Hợp đồng: @item.SoHopDong</h5>
+                                <small class="text-muted">Nhân viên: @((nv != null) ? nv.HoTen : item.MaNV)</small>
+                            </div>
+                        </div>
+                        <div>
+                             @* 2. Sửa màu Badge Hiệu Lực cho đẹp hơn *@
+                             @if (item.TrangThai == "Đang hiệu lực")
+                             {
+                                 <span class="badge bg-success bg-opacity-75 px-3 py-2 rounded-pill"><i class="fas fa-check-circle me-1"></i> Đang hiệu lực</span>
+                             }
+                             else if (item.TrangThai == "Hiệu lực") 
+                             {
+                                 <span class="badge bg-success px-3 py-2 rounded-pill"><i class="fas fa-check-circle me-1"></i> Hiệu lực</span>
+                             }
+                             else
+                             {
+                                 <span class="badge bg-secondary px-3 py-2 rounded-pill">@item.TrangThai</span>
+                             }
+                        </div>
+                    </div>
 
-    <a asp-action="Index" 
-       asp-route-pageNumber="@(Model.PageIndex + 1)" 
-       asp-route-currentFilter="@ViewData["CurrentFilter"]" 
-       class="btn btn-outline-primary @nextDisabledClass">
-        Next
-    </a>
+                    <div class="card-body p-4">
+                        <div class="row">
+                            @* CỘT 1: THÔNG TIN CHUNG *@
+                            <div class="col-md-6 border-end-md">
+                                <h6 class="section-title"><i class="fas fa-info-circle me-2"></i> Thông tin chung</h6>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="profile-label">Loại hợp đồng</div>
+                                        <div class="profile-value">@item.LoaiHD</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="profile-label">Ngày ký</div>
+                                        <div class="profile-value">@item.NgayBatDau.ToString("dd/MM/yyyy")</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="profile-label">Ngày bắt đầu</div>
+                                        <div class="profile-value text-primary">@item.NgayBatDau.ToString("dd/MM/yyyy")</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="profile-label">Ngày kết thúc</div>
+                                        <div class="profile-value text-danger">@(item.NgayKetThuc.HasValue ? item.NgayKetThuc.Value.ToString("dd/MM/yyyy") : "Vô thời hạn")</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            @* CỘT 2: LƯƠNG & PHỤ CẤP *@
+                            <div class="col-md-6 ps-md-4 mt-3 mt-md-0">
+                                <h6 class="section-title"><i class="fas fa-money-bill-wave me-2"></i> Lương & Chế độ</h6>
+                                
+                                <div class="mb-3 p-3 bg-light rounded-3 border border-primary border-opacity-25">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold text-secondary">Lương cơ bản</span>
+                                        <span class="h4 mb-0 fw-bold text-success">@item.LuongCoBan.ToString("N0") <small class="fs-6 text-muted">VNĐ</small></span>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="profile-label">Phụ cấp ăn trưa</div>
+                                        <div class="profile-value">@(item.PhuCapAnTrua?.ToString("N0") ?? "0")</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="profile-label">Phụ cấp xăng xe</div>
+                                        <div class="profile-value">@(item.PhuCapXangXe?.ToString("N0") ?? "0")</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="profile-label">Điện thoại</div>
+                                        <div class="profile-value">@(item.PhuCapDienThoai?.ToString("N0") ?? "0")</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="profile-label">Trách nhiệm</div>
+                                        <div class="profile-value">@(item.PhuCapTrachNhiem?.ToString("N0") ?? "0")</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    @* 3. ĐÃ BỎ NÚT "XEM CHI TIẾT ĐẦY ĐỦ" *@
+                </div>
+            }
+            
+            @* 4. PAGINATION CHO NHÂN VIÊN (Chỉ hiện nếu > 1 trang) *@
+            @if (Model.TotalPages > 1)
+            {
+                <div class="d-flex justify-content-between align-items-center mt-4 mb-5">
+                    <a asp-action="Index" asp-route-pageNumber="@(Model.PageIndex - 1)" class="btn btn-outline-primary @prevDisabled">
+                        <i class="fas fa-chevron-left"></i> Trước
+                    </a>
+                    <span class="fw-semibold text-muted">Trang @Model.PageIndex / @Model.TotalPages</span>
+                    <a asp-action="Index" asp-route-pageNumber="@(Model.PageIndex + 1)" class="btn btn-outline-primary @nextDisabled">
+                        Sau <i class="fas fa-chevron-right"></i>
+                    </a>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <div class="mb-3"><i class="fas fa-file-contract fa-4x text-muted opacity-50"></i></div>
+                <h5 class="text-muted">Bạn chưa có hợp đồng lao động nào.</h5>
+            </div>
+        }
+    }
 </div>
+
+@section Scripts {
+    <script>
+        @if (TempData["SuccessMessage"] != null) { <text>toastr.success('@TempData["SuccessMessage"]');</text> }
+        @if (TempData["ErrorMessage"] != null) { <text>toastr.error('@TempData["ErrorMessage"]');</text> }
+    </script>
+}

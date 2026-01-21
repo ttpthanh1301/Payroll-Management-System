@@ -8,6 +8,8 @@ namespace BangLuong.Services
             string sortOrder,
             string currentFilter,
             string searchString,
+            int? kyLuongThang,
+            int? kyLuongNam,
             int? pageNumber,
             int pageSize);
 

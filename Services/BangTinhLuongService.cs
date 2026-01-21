@@ -24,6 +24,8 @@ namespace BangLuong.Services
             string sortOrder,
             string currentFilter,
             string searchString,
+            int? kyLuongThang,
+            int? kyLuongNam,
             int? pageNumber,
             int pageSize)
         {
@@ -45,6 +47,16 @@ namespace BangLuong.Services
                 );
             }
 
+            // Loại bỏ những bản ghi mà nhân viên không có hợp đồng bao phủ kỳ lương tương ứng
+            // (tức là không tồn tại hợp đồng có NgayBatDau <= kỳ và (NgayKetThuc == null hoặc NgayKetThuc >= kỳ))
+            query = query.Where(bl => _context.HopDong.Any(h =>
+                h.MaNV == bl.MaNV &&
+                (h.NgayBatDau.Year < bl.KyLuongNam || (h.NgayBatDau.Year == bl.KyLuongNam && h.NgayBatDau.Month <= bl.KyLuongThang)) &&
+                (h.NgayKetThuc == null ||
+                    h.NgayKetThuc.Value.Year > bl.KyLuongNam ||
+                    (h.NgayKetThuc.Value.Year == bl.KyLuongNam && h.NgayKetThuc.Value.Month >= bl.KyLuongThang))
+            ));
+
             query = sortOrder switch
             {
                 "month_desc" => query.OrderByDescending(bl => bl.KyLuongThang),
@@ -52,6 +64,12 @@ namespace BangLuong.Services
                 "salary_desc" => query.OrderByDescending(bl => bl.ThucLanh),
                 _ => query.OrderBy(bl => bl.KyLuongNam).ThenBy(bl => bl.KyLuongThang)
             };
+
+            // If user provided a specific kỳ (month/year), filter by it
+            if (kyLuongThang.HasValue && kyLuongNam.HasValue)
+            {
+                query = query.Where(bl => bl.KyLuongThang == kyLuongThang.Value && bl.KyLuongNam == kyLuongNam.Value);
+            }
 
             var list = await query.Include(x => x.NhanVien).ToListAsync();
             var viewModels = _mapper.Map<IEnumerable<BangTinhLuongViewModel>>(list);

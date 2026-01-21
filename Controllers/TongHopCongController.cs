@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using BangLuong.Services;
 using static BangLuong.ViewModels.TongHopCongViewModels;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BangLuong.Controllers
 {
+    [Authorize(Roles = "Admin,Manager")] 
     public class TongHopCongController : Controller
     {
         private readonly ITongHopCongService _tongHopCongService;
@@ -35,11 +37,16 @@ namespace BangLuong.Controllers
             string sortOrder,
             string currentFilter,
             string searchString,
+            int? kyLuongThang,
+            int? kyLuongNam,
             int? pageNumber)
         {
             int pageSize = 10; // Số bản ghi mỗi trang
 
-            var list = await _tongHopCongService.GetAllFilter(sortOrder, currentFilter, searchString, pageNumber, pageSize);
+            var list = await _tongHopCongService.GetAllFilter(sortOrder, currentFilter, searchString, kyLuongThang, kyLuongNam, pageNumber, pageSize);
+
+            ViewData["KyLuongThang"] = kyLuongThang;
+            ViewData["KyLuongNam"] = kyLuongNam;
 
             ViewData["CurrentSort"] = sortOrder;
             ViewData["CurrentFilter"] = searchString;

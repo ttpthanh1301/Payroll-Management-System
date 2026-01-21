@@ -5,6 +5,6 @@ namespace BangLuong.Services
 {
     public interface IDashboardService
     {
-        Task<DashboardViewModel> GetDashboardDataAsync();
+        Task<DashboardViewModel> GetDashboardDataAsync(string? maPB = null, int? kyLuongNam = null, int? kyLuongThang = null);
     }
 }

@@ -1,21 +1,92 @@
 ﻿@model BangLuong.ViewModels.DashboardViewModel
 @{
-    // Giữ nguyên Title
     ViewData["Title"] = "Dashboard - Bảng Lương";
 }
 
+<style>
+    /* CSS tùy chỉnh cho thanh bộ lọc đẹp hơn */
+    .filter-card {
+        background: #ffffff;
+        border-left: 5px solid #0d6efd; /* Điểm nhấn màu xanh */
+    }
+    .form-label {
+        font-size: 0.9rem;
+        color: #555;
+    }
+    .form-select:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+</style>
+
 <div class="content-header">
     <div class="container-fluid">
-        <h4 class="pb-2 mb-2 border-bottom"><i class="fas fa-tachometer-alt"></i> Dashboard Thống kê Lương & Nhân sự</h4>
+        <h4 class="pb-2 mb-3 border-bottom text-primary fw-bold">
+            <i class="fas fa-tachometer-alt"></i> Dashboard Thống kê Lương & Nhân sự
+        </h4>
     </div>
 </div>
 
 <section class="content">
     <div class="container-fluid">
 
+        <div class="card shadow-sm border-0 mb-4 rounded-4 filter-card">
+            <div class="card-body p-4">
+                <form method="get">
+                    <div class="row g-3 align-items-end">
+                        
+                        <div class="col-md-4 col-lg-4">
+                            <label class="form-label fw-bold"><i class="fas fa-building text-secondary me-1"></i> Phòng ban</label>
+                            <select name="maPB" class="form-select shadow-none">
+                                <option value="">-- Tất cả phòng ban --</option>
+                                @foreach (var pb in (IEnumerable<dynamic>)ViewBag.PhongBans)
+                                {
+                                    var _sel = (ViewBag.SelectedMaPB == pb.MaPB) ? " selected" : "";
+                                    @Html.Raw($"<option value=\"{pb.MaPB}\"{_sel}>{pb.TenPB}</option>")
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 col-lg-2">
+                            <label class="form-label fw-bold"><i class="fas fa-calendar-alt text-secondary me-1"></i> Năm</label>
+                            <select name="kyLuongNam" class="form-select shadow-none">
+                                <option value="">-- Tất cả --</option>
+                                @{ var currentYear = System.DateTime.Now.Year; }
+                                @for (int y = currentYear; y >= currentYear - 4; y--)
+                                {
+                                    var _sy = (ViewBag.SelectedYear == y) ? " selected" : "";
+                                    @Html.Raw($"<option value=\"{y}\"{_sy}>{y}</option>")
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 col-lg-2">
+                            <label class="form-label fw-bold"><i class="fas fa-calendar-week text-secondary me-1"></i> Tháng</label>
+                            <select name="kyLuongThang" class="form-select shadow-none">
+                                <option value="">-- Tất cả --</option>
+                                @for (int m = 1; m <= 12; m++)
+                                {
+                                    var _sm = (ViewBag.SelectedMonth == m) ? " selected" : "";
+                                    @Html.Raw($"<option value=\"{m}\"{_sm}>Tháng {m}</option>")
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-2 col-lg-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm">
+                                <i class="fas fa-filter"></i> Lọc dữ liệu
+                            </button>
+                            <a href="@Url.Action("Index", "Home")" class="btn btn-light border text-secondary" title="Đặt lại">
+                                <i class="fas fa-sync-alt"></i>
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
         <div class="row">
             <div class="col-lg-4 col-md-6 col-sm-6 mb-3">
-                <div class="small-box bg-danger h-100" data-bs-toggle="tooltip" title="Tổng chi phí lương bao gồm BH Công ty đóng">
+                <div class="small-box bg-danger h-100 shadow-sm rounded-3" data-bs-toggle="tooltip" title="Tổng chi phí lương bao gồm BH Công ty đóng">
                     <div class="inner">
                         <h4 class="font-weight-bold">@Model.TongChiPhiLuong.ToString("N0") ₫</h4>
                         <p class="mb-0">Tổng Chi phí Lương</p>
@@ -23,8 +94,9 @@
                     <div class="icon"><i class="fas fa-money-bill-wave"></i></div>
                 </div>
             </div>
+            @* ... Các small-box khác giữ nguyên ... *@
             <div class="col-lg-4 col-md-6 col-sm-6 mb-3">
-                <div class="small-box bg-success h-100" data-bs-toggle="tooltip" title="Lương thực nhận sau thuế, phụ cấp và khen thưởng">
+                <div class="small-box bg-success h-100 shadow-sm rounded-3" data-bs-toggle="tooltip" title="Lương thực nhận sau thuế, phụ cấp và khen thưởng">
                     <div class="inner">
                         <h4 class="font-weight-bold">@Model.TongLuongThucLanh.ToString("N0") ₫</h4>
                         <p class="mb-0">Lương Thực Lãnh</p>
@@ -33,139 +105,119 @@
                 </div>
             </div>
             <div class="col-lg-4 col-md-6 col-sm-6 mb-3">
-                <div class="small-box bg-primary h-100" data-bs-toggle="tooltip" title="Số lượng nhân sự đang làm việc">
+                <div class="small-box bg-primary h-100 shadow-sm rounded-3" data-bs-toggle="tooltip" title="Số lượng nhân sự đang làm việc">
                     <div class="inner">
                         <h4 class="font-weight-bold">@Model.TongNhanSu</h4>
                         <p class="mb-0">Tổng Nhân sự</p>
                     </div>
                     <div class="icon"><i class="fas fa-user-tie"></i></div>
-                    <a  asp-controller="NhanVien" asp-action="Index"class="small-box-footer">Chi tiết <i class="fas fa-arrow-circle-right"></i></a>
+                    <a asp-controller="NhanVien" asp-action="Index" class="small-box-footer">Chi tiết <i class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
             <div class="col-lg-4 col-md-6 col-sm-6 mb-3">
-                <div class="small-box bg-warning h-100" data-bs-toggle="tooltip" title="Tổng giờ tăng ca của tất cả nhân viên">
+                <div class="small-box bg-warning h-100 shadow-sm rounded-3" data-bs-toggle="tooltip" title="Tổng giờ tăng ca của tất cả nhân viên">
                     <div class="inner">
                         <h4 class="font-weight-bold">@Model.TongGioTangCa</h4>
                         <p class="mb-0">Giờ Tăng ca</p>
                     </div>
                     <div class="icon"><i class="fas fa-stopwatch"></i></div>
-                    <a  asp-controller="TongHopCong" asp-action="Index" class="small-box-footer">Chi tiết <i class="fas fa-arrow-circle-right"></i></a>
+                    <a asp-controller="TongHopCong" asp-action="Index" class="small-box-footer">Chi tiết <i class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
             <div class="col-lg-4 col-md-6 col-sm-6 mb-3">
-                <div class="small-box bg-info h-100" data-bs-toggle="tooltip" title="Số lượng khen thưởng đã phát">
+                <div class="small-box bg-info h-100 shadow-sm rounded-3" data-bs-toggle="tooltip" title="Số lượng khen thưởng đã phát">
                     <div class="inner">
                         <h4 class="font-weight-bold">@Model.SoLuongKhenThuong</h4>
                         <p class="mb-0">Khen thưởng</p>
                     </div>
                     <div class="icon"><i class="fas fa-trophy"></i></div>
-                    <a  asp-controller="ChiTietKhenThuong" asp-action="Index" class="small-box-footer">Chi tiết <i class="fas fa-arrow-circle-right"></i></a>
+                    <a asp-controller="ChiTietKhenThuong" asp-action="Index" class="small-box-footer">Chi tiết <i class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
             <div class="col-lg-4 col-md-6 col-sm-6 mb-3">
-                <div class="small-box bg-secondary h-100" data-bs-toggle="tooltip" title="Số lượng kỷ luật đã áp dụng">
+                <div class="small-box bg-secondary h-100 shadow-sm rounded-3" data-bs-toggle="tooltip" title="Số lượng kỷ luật đã áp dụng">
                     <div class="inner">
                         <h4 class="font-weight-bold">@Model.SoLuongKyLuat</h4>
                         <p class="mb-0">Kỷ luật</p>
                     </div>
                     <div class="icon"><i class="fas fa-balance-scale"></i></div>
-                    <a  asp-controller="ChiTietKyLuat" asp-action="Index"class="small-box-footer">Chi tiết <i class="fas fa-arrow-circle-right"></i></a>
+                    <a asp-controller="ChiTietKyLuat" asp-action="Index" class="small-box-footer">Chi tiết <i class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
         </div>
         
         <div class="row">
             <div class="col-lg-6 mb-3">
-                <div class="card h-100">
-                    <div class="card-header bg-light py-2">
-                        <h6 class="mb-0"><i class="fas fa-crown text-warning"></i> Top 5 Lương cao nhất</h6>
+                <div class="card h-100 shadow-sm border-0 rounded-4">
+                    <div class="card-header bg-white py-3 border-bottom-0">
+                        <h6 class="mb-0 fw-bold"><i class="fas fa-clock text-orange me-2" style="color: #fd7e14;"></i> Top 5 Tăng ca nhiều nhất</h6>
                     </div>
                     <div class="card-body">
-                        <div style="height: 200px;"><canvas id="topLuong" class="h-100"></canvas></div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-6 mb-3">
-                <div class="card h-100">
-                    <div class="card-header bg-light py-2">
-                        <h6 class="mb-0"><i class="fas fa-clock text-orange"></i> Top 5 Tăng ca nhiều nhất</h6>
-                    </div>
-                    <div class="card-body">
-    
                         <div style="height: 200px;"><canvas id="topTangCa" class="h-100"></canvas></div>
                     </div>
                 </div>
             </div>
-        </div>
 
-<div class="row">
-    <div class="col-lg-6 mb-3">
-        <div class="card h-100">
-            <div class="card-header bg-light py-2">
-                <h6 class="mb-0"><i class="fas fa-chart-pie text-danger"></i> Cơ cấu Quỹ lương</h6>
-            </div>
-            <div class="card-body">
-                <div class="row h-100">
-                    
-                    <div class="col-md-6 d-flex flex-column justify-content-center">
-                        <ul class="list-group list-group-flush">
-                            @{
-                                // Tính tổng để có thể tính phần trăm trong Razor
-                                double totalCoCau = Model.TongLuongTheoNgayCong + Model.TongLuongTangCa + Model.TongPhuCap + Model.TongKhenThuong;
-
-                                var coCauItems = new (string Label, decimal Value, string Color)[]
-                                {
-                                    ("Lương Ngày công", (decimal)Model.TongLuongTheoNgayCong, "#FF6384"),
-                                    ("Lương Tăng ca", (decimal)Model.TongLuongTangCa, "#36A2EB"),
-                                    ("Phụ cấp", (decimal)Model.TongPhuCap, "#FFCE56"),
-                                    ("Khen thưởng", (decimal)Model.TongKhenThuong, "#81C784")
-                                };
-                            }
-
-                            @foreach (var item in coCauItems)
-                            {
-                                double percent = totalCoCau > 0 ? ((double)item.Value / totalCoCau * 100) : 0;
-                                
-                                <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-0 border-0">
-                                    <div>
-                                        <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background-color:@item.Color; margin-right:5px;"></span>
-                                        <small class="text-muted">@item.Label</small>
-                                    </div>
-                                    <div>
-                                        <span class="font-weight-bold">@item.Value.ToString("N0") ₫</span>
-                                        <span class="badge badge-secondary ml-2">@percent.ToString("N1")%</span>
-                                    </div>
-                                </li>
-                            }
-                        </ul>
+            <div class="col-lg-6 mb-3">
+                <div class="card h-100 shadow-sm border-0 rounded-4">
+                    <div class="card-header bg-white py-3 border-bottom-0">
+                        <h6 class="mb-0 fw-bold"><i class="fas fa-chart-pie text-danger me-2"></i> Cơ cấu Quỹ lương</h6>
                     </div>
-
-                    <div class="col-md-6 d-flex align-items-center justify-content-center">
-                        <div style="height: 250px; width: 100%;"><canvas id="coCauLuongChart" class="h-100"></canvas></div>
+                    <div class="card-body">
+                        <div class="row h-100">
+                            <div class="col-md-6 d-flex flex-column justify-content-center">
+                                <ul class="list-group list-group-flush">
+                                    @{
+                                        double totalCoCau = Model.TongLuongTheoNgayCong + Model.TongLuongTangCa + Model.TongPhuCap + Model.TongKhenThuong;
+                                        var coCauItems = new (string Label, decimal Value, string Color)[]
+                                        {
+                                            ("Lương Ngày công", (decimal)Model.TongLuongTheoNgayCong, "#FF6384"),
+                                            ("Lương Tăng ca", (decimal)Model.TongLuongTangCa, "#36A2EB"),
+                                            ("Phụ cấp", (decimal)Model.TongPhuCap, "#FFCE56"),
+                                            ("Khen thưởng", (decimal)Model.TongKhenThuong, "#81C784")
+                                        };
+                                    }
+                                    @foreach (var item in coCauItems)
+                                    {
+                                        double percent = totalCoCau > 0 ? ((double)item.Value / totalCoCau * 100) : 0;
+                                        <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-0 border-0">
+                                            <div>
+                                                <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background-color:@item.Color; margin-right:5px;"></span>
+                                                <small class="text-muted">@item.Label</small>
+                                            </div>
+                                            <div>
+                                                <span class="font-weight-bold">@item.Value.ToString("N0") ₫</span>
+                                                <span class="badge bg-light text-dark border ms-2">@percent.ToString("N1")%</span>
+                                            </div>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-center justify-content-center">
+                                <div style="height: 250px; width: 100%;"><canvas id="coCauLuongChart" class="h-100"></canvas></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-    
-<div class="col-lg-6 mb-3">
-                <div class="card h-100">
-                    <div class="card-header bg-light py-2">
-                        <h6 class="mb-0"><i class="fas fa-building text-primary"></i> Chi phí Lương theo Phòng ban</h6>
+
+        <div class="row">
+            <div class="col-lg-6 mb-3">
+                <div class="card h-100 shadow-sm border-0 rounded-4">
+                    <div class="card-header bg-white py-3 border-bottom-0">
+                        <h6 class="mb-0 fw-bold"><i class="fas fa-building text-primary me-2"></i> Chi phí Lương theo Phòng ban</h6>
                     </div>
                     <div class="card-body">
                         <div style="height: 200px;"><canvas id="luongPhongBanChart" class="h-100"></canvas></div>
                     </div>
                 </div>
             </div>
-</div>
-</div>
 
-        <div class="row">
-            <div class="col-lg-12 mb-3">
-                <div class="card">
-                    <div class="card-header bg-light py-2">
-                        <h6 class="mb-0"><i class="fas fa-chart-line text-success"></i> Xu hướng chi phí lương 12 tháng</h6>
+            <div class="col-lg-6 mb-3">
+                <div class="card h-100 shadow-sm border-0 rounded-4">
+                    <div class="card-header bg-white py-3 border-bottom-0">
+                        <h6 class="mb-0 fw-bold"><i class="fas fa-chart-line text-success me-2"></i> Xu hướng chi phí lương 12 tháng</h6>
                     </div>
                     <div class="card-body">
                         <div style="height: 250px;"><canvas id="luongThangChart" class="h-100"></canvas></div>
@@ -181,9 +233,8 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 
 <script>
+    // ... (Giữ nguyên toàn bộ phần script xử lý biểu đồ của bạn) ...
     // DỮ LIỆU
-    const topLuongLabels = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.TopLuongCao?.Select(x => x.HoTen) ?? []));
-    const topLuongData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.TopLuongCao?.Select(x => (double)x.TongThuNhap) ?? []));
     const topOTLabels = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.TopGioTangCa?.Select(x => x.HoTen) ?? []));
     const topOTData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.TopGioTangCa?.Select(x => (double)x.TongGioTangCa) ?? []));
 
@@ -210,33 +261,7 @@
         return gradient;
     }
 
-    // TOP LƯƠNG
-    const topLuongChart = new Chart(document.getElementById('topLuong'), {
-        type: 'bar',
-        data: {
-            labels: topLuongLabels,
-            datasets: [{
-                label: 'Lương thực lãnh (₫)',
-                data: topLuongData,
-                backgroundColor: ctx => {
-                    const chart = ctx.chart;
-                    const maxVal = Math.max(...topLuongData);
-                    return createGradient(chart.ctx, '#90CAF9', '#1565C0', ctx.raw, maxVal);
-                }
-            }]
-        },
-        options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false, // Thêm để điều chỉnh kích thước theo div cha
-            plugins: {
-                legend: { display: false },
-                tooltip: { callbacks: { label: ctx => ctx.parsed.x.toLocaleString() + ' ₫' } },
-                datalabels: { anchor: 'end', align: 'right', formatter: val => val.toLocaleString() + ' ₫' }
-            }
-        },
-        plugins: [ChartDataLabels]
-    });
+    // TOP LƯƠNG removed; layout now uses Top Tăng ca, Cơ cấu, Chi phí phòng ban và Xu hướng
 
     // TOP TĂNG CA
     const topOTChart = new Chart(document.getElementById('topTangCa'), {
@@ -256,17 +281,17 @@
         options: {
             indexAxis: 'y',
             responsive: true,
-            maintainAspectRatio: false, // Thêm để điều chỉnh kích thước theo div cha
+            maintainAspectRatio: false, 
             plugins: {
                 legend: { display: false },
                 datalabels: { anchor: 'end', align: 'right' }
-            }
+            },
+            layout: { padding: { right: 40 } }
         },
         plugins: [ChartDataLabels]
     });
 
     // CƠ CẤU QUỸ LƯƠNG
-// CƠ CẤU QUỸ LƯƠNG (Đã TẮT Datalabels và Legend)
     new Chart(document.getElementById('coCauLuongChart'), {
         type: 'pie',
         data: {
@@ -274,7 +299,7 @@
             datasets: [{
                 data: [coCauData.LuongTheoNgayCong, coCauData.LuongTangCa, coCauData.TongPhuCap, coCauData.TongKhenThuong],
                 backgroundColor: ['#FF6384','#36A2EB','#FFCE56','#81C784'],
-                borderColor: '#fff', // Giữ đường viền trắng cho lát cắt
+                borderColor: '#fff', 
                 borderWidth: 2
             }]
         },
@@ -282,11 +307,8 @@
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                // TẮT CHÚ THÍCH VÌ ĐÃ CÓ BẢNG TÓM TẮT RIÊNG
                 legend: { display: false }, 
-                // TẮT DATALABELS ĐỂ TRÁNH CHỒNG CHÉO TRÊN BIỂU ĐỒ
                 datalabels: { display: false },
-                // Giữ Tooltip để vẫn xem được chi tiết khi di chuột
                 tooltip: { callbacks: { label: ctx => {
                     const total = ctx.dataset.data.reduce((a,b)=>a+b,0);
                     const percent = (ctx.parsed / total * 100).toFixed(1);
@@ -294,10 +316,8 @@
                 } } }
             }
         }
-        // BỎ PLUGINS [ChartDataLabels] nếu nó không được sử dụng cho biểu đồ này nữa
-        // hoặc giữ nếu các biểu đồ khác cần nó. Tốt nhất là giữ nguyên dòng này:
-        // plugins: [ChartDataLabels]
     });
+
     // XU HƯỚNG CHI PHÍ LƯƠNG
     new Chart(document.getElementById('luongThangChart'), {
         type: 'line',
@@ -324,8 +344,8 @@
         },
         plugins: [ChartDataLabels]
     });
+
     // LƯƠNG THEO PHÒNG BAN
-    // Kiểm tra dữ liệu trước khi vẽ
     if (phongBanData && phongBanData.length > 0) {
         const luongPBChart = new Chart(document.getElementById('luongPhongBanChart'), {
             type: 'bar',
@@ -350,12 +370,12 @@
                     tooltip: { callbacks: { label: ctx => ctx.parsed.x.toLocaleString() + ' ₫' } },
                     datalabels: { anchor: 'end', align: 'right', formatter: val => val.toLocaleString() + ' ₫' }
                 },
-                scales: { x: { beginAtZero: true } }
+                scales: { x: { beginAtZero: true } },
+                layout: { padding: { right: 80 } }
             },
             plugins: [ChartDataLabels]
         });
     } else {
-        // Nếu không có dữ liệu, hiển thị thông báo thay vì biểu đồ
         document.getElementById('luongPhongBanChart').parentNode.innerHTML = '<p class="text-center text-danger pt-5">Không có dữ liệu chi phí lương theo phòng ban để hiển thị.</p>';
     }
 </script>

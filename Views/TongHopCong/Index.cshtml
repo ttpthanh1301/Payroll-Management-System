@@ -1,97 +1,240 @@
 @using static BangLuong.ViewModels.TongHopCongViewModels
+@using System.Linq
 @model PaginatedList<TongHopCongViewModel>
 
-<h1 class="mb-3">Tổng Hợp Công</h1>
-
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success">@TempData["Success"]</div>
+@{
+    ViewData["Title"] = "Tổng Hợp Công";
+    var prevDisabledClass = !Model.HasPreviousPage ? "disabled" : "";
+    var nextDisabledClass = !Model.HasNextPage ? "disabled" : "";
+    int? selectedKyLuongThang = ViewData["KyLuongThang"] as int?;
+    int? selectedKyLuongNam = ViewData["KyLuongNam"] as int?;
 }
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger">@TempData["Error"]</div>
-}
-<div class="mb-3 d-flex gap-2 justify-content-center">
-    <form asp-action="RunTongHopCong" method="post" class="d-flex gap-1 align-items-center">
-        <select name="kyLuongThang" class="form-select" required>
-            <option value="" disabled selected>Tháng</option>
-            @for (int i = 1; i <= 12; i++)
-            {
-                <option value="@i">@i</option>
-            }
-        </select>
-        <select name="kyLuongNam" class="form-select" required>
-            <option value="" disabled selected>Năm</option>
-            @for (int i = DateTime.Now.Year - 10; i <= DateTime.Now.Year; i++)
-            {
-                <option value="@i">@i</option>
-            }
-        </select>
-        <button type="submit" class="btn btn-primary">Tổng hợp công</button>
-    </form>
-</div>
 
 <style>
-    .justify-content-center {
-        justify-content: center;
+    table.table {
+        border-collapse: separate !important;
+        border-spacing: 0 6px;
     }
-    .align-items-center {
-        align-items: center;
+
+    table.table th, table.table td {
+        padding: 12px 18px;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    table.table thead th {
+        text-align: center;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    table.table tbody tr:hover {
+        background-color: #f5f9ff;
+        transition: background-color 0.2s ease-in-out;
     }
 </style>
 
-<form asp-action="Index" method="get" class="mb-3">
-    <div class="d-flex">
-        <input class="form-control me-2" placeholder="Tìm kiếm..." value="@ViewData["CurrentFilter"]" name="searchString" autocomplete="off" />
-        <button type="submit" class="btn btn-secondary">Search</button>
-    </div>
-</form>
+<div class="container-fluid px-4 mt-4">
+    <div class="card shadow-lg border-0 rounded-4">
+        
+        @* --- HEADER --- *@
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center rounded-top-4">
+            <h3 class="mb-0"><i class="fa fa-clipboard-list"></i> @ViewData["Title"]</h3>
+        </div>
 
-<table class="table table-bordered table-striped align-middle">
-    <thead class="table-light">
-        <tr>
-            <th>Tháng</th>
-            <th>Năm</th>
-            <th>Số ngày công</th>
-            <th>OT ngày thường</th>
-            <th>OT cuối tuần</th>
-            <th>OT ngày lễ</th>
-            <th>Ngày nghỉ phép</th>
-            <th>Mã NV</th>
-            @* <th>Actions</th> *@
-        </tr>
-    </thead>
-    <tbody>
-        @if (Model.Any())
-        {
-            @foreach (var item in Model)
+        <div class="card-body">
+            
+            @* --- KHU VỰC THÔNG BÁO --- *@
+            @if (TempData["Success"] != null)
             {
-                <tr>
-                    <td>@item.KyLuongThang</td>
-                    <td>@item.KyLuongNam</td>
-                    <td>@item.SoNgayCong</td>
-                    <td>@item.SoGioTangCaNgayThuong</td>
-                    <td>@item.SoGioTangCaCuoiTuan</td>
-                    <td>@item.SoGioTangCaNgayLe</td>
-                    <td>@item.SoNgayNghiPhep</td>
-                    <td>@item.MaNV</td>
-                    @* <td>
-                        <a asp-action="Edit" asp-route-id="@item.MaTHC" class="btn btn-warning btn-sm"><i class="fa fa-edit"></i></a>
-                        <a asp-action="Details" asp-route-id="@item.MaTHC" class="btn btn-info btn-sm text-white"><i class="fa fa-info-circle"></i></a>
-                        <a asp-action="Delete" asp-route-id="@item.MaTHC" class="btn btn-danger btn-sm"><i class="fa fa-trash-alt"></i></a>
-                    </td> *@
-                </tr>
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fa fa-check-circle"></i> @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
             }
-        }
-        else
-        {
-            <tr><td colspan="9" class="text-center text-muted">Không có dữ liệu</td></tr>
-        }
-    </tbody>
-</table>
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fa fa-exclamation-triangle"></i> @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
 
-<div class="d-flex justify-content-between">
-    <a asp-action="Index" asp-route-pageNumber="@(Model.PageIndex - 1)" asp-route-searchString="@ViewData["CurrentFilter"]" class="btn btn-outline-primary @(Model.HasPreviousPage ? "" : "disabled")">Previous</a>
-    <span>Trang @Model.PageIndex / @Model.TotalPages</span>
-    <a asp-action="Index" asp-route-pageNumber="@(Model.PageIndex + 1)" asp-route-searchString="@ViewData["CurrentFilter"]" class="btn btn-outline-primary @(Model.HasNextPage ? "" : "disabled")">Next</a>
+            @* --- KHU VỰC CHỨC NĂNG: TÍNH TỔNG HỢP CÔNG --- *@
+            <div class="bg-light p-4 rounded-3 mb-4 border">
+                <h6 class="fw-bold text-primary mb-3"><i class="fa fa-calculator"></i> Thực hiện Tổng hợp công</h6>
+                <form asp-action="RunTongHopCong" method="post" class="row g-3 align-items-center">
+                    <div class="col-auto">
+                        <label class="visually-hidden">Tháng</label>
+                        <select name="kyLuongThang" class="form-select" required>
+                            <option value="" disabled selected>-- Chọn Tháng --</option>
+                            @for (int i = 1; i <= 12; i++)
+                            {
+                                    if (selectedKyLuongThang.HasValue && selectedKyLuongThang.Value == i)
+                                    {
+                                        <option value="@i" selected>Tháng @i</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@i">Tháng @i</option>
+                                    }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <label class="visually-hidden">Năm</label>
+                        <select name="kyLuongNam" class="form-select" required>
+                            <option value="" disabled selected>-- Chọn Năm --</option>
+                            @for (int i = DateTime.Now.Year - 5; i <= DateTime.Now.Year + 1; i++)
+                            {
+                                    if (selectedKyLuongNam.HasValue && selectedKyLuongNam.Value == i)
+                                    {
+                                        <option value="@i" selected>Năm @i</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@i">Năm @i</option>
+                                    }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-success px-4">
+                            <i class="fa fa-play"></i> Chạy tổng hợp
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            @* Time filter for view (month/year) *@
+            <form asp-action="Index" method="get" class="mb-4 row g-2 align-items-center">
+                <div class="col-auto flex-grow-1">
+                    <div class="input-group">
+                        <input type="text" name="searchString" class="form-control" placeholder="Tìm kiếm (Mã NV...)"
+                               value="@ViewData["CurrentFilter"]" autocomplete="off" />
+                        <button class="btn btn-secondary" type="submit">
+                            <i class="fa fa-search"></i> Tìm kiếm
+                        </button>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <select name="kyLuongThang" class="form-select">
+                        <option value="">-- Tháng --</option>
+                        @for (int m = 1; m <= 12; m++)
+                        {
+                            if (selectedKyLuongThang.HasValue && selectedKyLuongThang.Value == m)
+                            {
+                                <option value="@m" selected>Tháng @m</option>
+                            }
+                            else
+                            {
+                                <option value="@m">Tháng @m</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <select name="kyLuongNam" class="form-select">
+                        <option value="">-- Năm --</option>
+                        @for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year + 1; y++)
+                        {
+                            if (selectedKyLuongNam.HasValue && selectedKyLuongNam.Value == y)
+                            {
+                                <option value="@y" selected>Năm @y</option>
+                            }
+                            else
+                            {
+                                <option value="@y">Năm @y</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </form>
+
+            @* Duplicate standalone search removed — use the search+filters row above. *@
+
+            @* --- BẢNG DỮ LIỆU --- *@
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle">
+                    <thead class="table-primary text-center">
+                        <tr>
+                            <th>Mã NV</th>
+                            <th>Họ và tên</th>
+                            <th>Tháng</th>
+                            <th>Năm</th>
+                            <th>Số ngày công</th>
+                            <th>OT ngày thường</th>
+                            <th>OT cuối tuần</th>
+                            <th>OT ngày lễ</th>
+                            @* ĐÃ XÓA CỘT: Ngày nghỉ phép *@
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            @foreach (var item in Model.OrderByDescending(m => m.KyLuongNam).ThenByDescending(m => m.KyLuongThang))
+                            {
+                                <tr>
+                                    <td class="fw-bold text-primary">@item.MaNV</td>
+                                    <td class="text-start">@item.TenNhanVien</td>
+                                    <td class="text-center">@item.KyLuongThang</td>
+                                    <td class="text-center">@item.KyLuongNam</td>
+                                    <td class="text-center fw-bold">@item.SoNgayCong</td>
+                                    <td class="text-center">@item.SoGioTangCaNgayThuong</td>
+                                    <td class="text-center">@item.SoGioTangCaCuoiTuan</td>
+                                    <td class="text-center">@item.SoGioTangCaNgayLe</td>
+                                    @* ĐÃ XÓA DỮ LIỆU CỘT: Ngày nghỉ phép *@
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    <i class="fa fa-folder-open fa-2x mb-2"></i><br />
+                                    Không có dữ liệu tổng hợp công nào.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @* --- PHÂN TRANG --- *@
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <a asp-action="Index"
+                   asp-route-pageNumber="@(Model.PageIndex - 1)"
+                   asp-route-searchString="@ViewData["CurrentFilter"]"
+                   asp-route-kyLuongThang="@(ViewData["KyLuongThang"])"
+                   asp-route-kyLuongNam="@(ViewData["KyLuongNam"])"
+                   class="btn btn-outline-primary @prevDisabledClass">
+                    <i class="fa fa-chevron-left"></i> Trước
+                </a>
+
+                <span class="fw-semibold">Trang @Model.PageIndex / @Model.TotalPages</span>
+
+                <a asp-action="Index"
+                   asp-route-pageNumber="@(Model.PageIndex + 1)"
+                         asp-route-searchString="@ViewData["CurrentFilter"]"
+                         asp-route-kyLuongThang="@(ViewData["KyLuongThang"])"
+                         asp-route-kyLuongNam="@(ViewData["KyLuongNam"])"
+                   class="btn btn-outline-primary @nextDisabledClass">
+                    Sau <i class="fa fa-chevron-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        // Tự động tắt alert sau 3 giây
+        window.setTimeout(function() {
+            $(".alert").fadeTo(500, 0).slideUp(500, function(){
+                $(this).remove(); 
+            });
+        }, 3000);
+    </script>
+}
